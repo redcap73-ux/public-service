@@ -1884,7 +1884,7 @@
   function loadDaumPostcode(){
     if(window.daum?.Postcode)return Promise.resolve(window.daum.Postcode);
     if(!daumPostcodePromise){
-      daumPostcodePromise=loadScript('https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js').then(()=>{
+      daumPostcodePromise=loadScript('https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js').then(()=>{
         if(!window.daum?.Postcode)throw new Error('Daum Postcode API를 불러오지 못했습니다.');
         return window.daum.Postcode;
       });
