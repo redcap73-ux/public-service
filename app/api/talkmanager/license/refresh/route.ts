@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     request,
     path: '/api/internal/talkmanager/license/refresh',
     limitKey: 'license-refresh',
-    limit: 40,
+    limit: 120,
     allowDeviceAuth: true,
   });
 }

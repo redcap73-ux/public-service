@@ -8,7 +8,7 @@ export async function GET(request: Request) {
     request,
     path: '/api/internal/talkmanager/status',
     limitKey: 'status',
-    limit: 60,
+    limit: 120,
     retry: true,
   });
 }
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     request,
     path: '/api/internal/talkmanager/status',
     limitKey: 'status',
-    limit: 60,
+    limit: 120,
     browserGuard: true,
     allowDeviceAuth: true,
   });
