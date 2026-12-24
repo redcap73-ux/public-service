@@ -5,15 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import CustomerNav from "../CustomerNav";
 import { TalkManagerApiError, tmPost, won } from "../api";
+import {
+  classifyTalkManagerApiFailure,
+  parseCheckoutPreparedPayload,
+  parseCheckoutPreviewPayload,
+  type CheckoutPreviewView,
+} from "@/lib/talkmanager-customer-view";
 
-type Preview = {
-  user: { name: string | null; email: string | null; phoneLast4: string | null };
-  device: { displayDeviceId: string };
-  quote: { planCode: string; months: number; listPrice: number; discountAmount: number; salePrice: number };
-  currentTrial: { endsOn: string } | null;
-  conversionPolicy: { summary: string } | null;
-  payment: { mockEnabled: boolean; message: string };
-};
+type Preview = CheckoutPreviewView;
 
 type Prepared = Preview & { orderNo: string | null; prepared: boolean };
 
@@ -27,16 +26,38 @@ function CheckoutInner() {
   const [result, setResult] = useState("");
 
   useEffect(() => {
-    tmPost<Preview>("/api/talkmanager/checkout/preview", { planCode: plan })
-      .then(setPreview)
-      .catch((err: Error) => setError(err.message));
+    tmPost<unknown>("/api/talkmanager/checkout/preview", { planCode: plan })
+      .then((data) => {
+        const parsed = parseCheckoutPreviewPayload(data);
+        if (!parsed) {
+          setError("결제 정보를 확인하지 못했습니다.");
+          return;
+        }
+        setPreview(parsed);
+      })
+      .catch((err: Error) => {
+        if (err instanceof TalkManagerApiError && classifyTalkManagerApiFailure(err.code) === "session") {
+          setError("세션이 만료되었습니다. 이메일 인증을 다시 진행해 주세요.");
+          return;
+        }
+        if (err instanceof TalkManagerApiError && classifyTalkManagerApiFailure(err.code) === "device") {
+          setError("PC 등록이 완료되지 않았습니다.");
+          return;
+        }
+        setError(err.message);
+      });
   }, [plan]);
 
   async function prepare() {
     setError("");
     try {
-      const data = await tmPost<Prepared>("/api/talkmanager/checkout/prepare", { planCode: plan });
-      setPrepared(data);
+      const data = await tmPost<unknown>("/api/talkmanager/checkout/prepare", { planCode: plan });
+      const parsed = parseCheckoutPreparedPayload(data);
+      if (!parsed) {
+        setError("결제 준비 정보를 확인하지 못했습니다.");
+        return;
+      }
+      setPrepared(parsed);
     } catch (err) {
       setError(err instanceof TalkManagerApiError ? err.message : "결제 신청을 준비하지 못했습니다.");
     }

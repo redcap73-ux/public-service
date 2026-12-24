@@ -25,6 +25,9 @@ export async function tmGet<T>(path: string): Promise<T> {
   if (!response.ok || !body?.ok) {
     throw new TalkManagerApiError(body?.code ?? "INTERNAL_UNAVAILABLE", body?.message ?? "일시적으로 요청을 처리할 수 없습니다.");
   }
+  if (body.data == null || typeof body.data !== "object") {
+    throw new TalkManagerApiError("INTERNAL_UNAVAILABLE", "이용권 정보를 확인하지 못했습니다.");
+  }
   return body.data as T;
 }
 
@@ -42,6 +45,9 @@ export async function tmPost<T>(path: string, payload: Record<string, unknown> =
   const body = (await response.json().catch(() => null)) as { ok?: boolean; data?: T; code?: string; message?: string } | null;
   if (!response.ok || !body?.ok) {
     throw new TalkManagerApiError(body?.code ?? "INTERNAL_UNAVAILABLE", body?.message ?? "일시적으로 요청을 처리할 수 없습니다.");
+  }
+  if (body.data == null || typeof body.data !== "object") {
+    throw new TalkManagerApiError("INTERNAL_UNAVAILABLE", "이용권 정보를 확인하지 못했습니다.");
   }
   return body.data as T;
 }

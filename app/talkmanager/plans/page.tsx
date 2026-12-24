@@ -4,28 +4,27 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import CustomerNav from "../CustomerNav";
 import { tmGet, won } from "../api";
+import { parsePlanCatalogPayload, type PlanCatalogView } from "@/lib/talkmanager-customer-view";
 
-type Plan = {
-  planCode: string;
-  months: number;
-  listPrice: number;
-  discountRate: number;
-  discountAmount: number;
-  salePrice: number;
-  monthlyEquivalent: number;
-  saleEnabled: boolean;
-};
-
-type Catalog = { trialEnabled: boolean; trialDays: number; plans: Plan[] };
+type Catalog = PlanCatalogView;
 
 export default function PlansPage() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    tmGet<Catalog>("/api/talkmanager/plans")
-      .then(setCatalog)
-      .catch((err: Error) => setError(err.message));
+    tmGet<unknown>("/api/talkmanager/plans")
+      .then((data) => {
+        const parsed = parsePlanCatalogPayload(data);
+        if (!parsed) {
+          setError("이용권 정보를 확인하지 못했습니다.");
+          return;
+        }
+        setCatalog(parsed);
+      })
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -35,7 +34,7 @@ export default function PlansPage() {
         <h2>이용권 선택</h2>
         <p className="tm-sub">무료 체험 또는 이용 기간을 선택합니다. 가격은 서버 설정 기준이며 VAT가 포함되어 있습니다. 이용권당 PC 1대입니다.</p>
         {error ? <p className="tm-err" role="alert">{error}</p> : null}
-        {!catalog && !error ? <p>이용권 가격을 불러오는 중입니다.</p> : null}
+        {loading ? <p>이용권 가격을 불러오는 중입니다.</p> : null}
         {catalog ? (
           <div className="tm-plan">
             <div className="tm-card">

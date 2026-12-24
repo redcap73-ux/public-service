@@ -3,25 +3,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CustomerNav from "../CustomerNav";
-import { tmGet, tmPost, won } from "../api";
+import { TalkManagerApiError, tmGet, tmPost, won } from "../api";
+import {
+  classifyTalkManagerApiFailure,
+  parseCustomerSubscriptionPayload,
+  type CustomerSubscriptionView,
+} from "@/lib/talkmanager-customer-view";
 
 type Profile = { name: string | null; email: string | null; emailVerified: boolean; phoneLast4: string | null; companyName: string | null };
-type Subscription = {
-  hasSubscription: boolean;
-  subscription: null | {
-    planCode: string;
-    isTrial: boolean;
-    startsOn: string;
-    contractEndsOn: string;
-    remainingDays: number;
-    status: string;
-    contractAmount: number;
-    nextBillingOn: string | null;
-    licenseStatus: string | null;
-    licenseValidUntil: string | null;
-    refreshRequired: boolean;
-  };
-};
+type Subscription = CustomerSubscriptionView;
 type Devices = { devices: Array<{ displayDeviceId: string; status: string; lastSeenAt: string | null; appVersion: string | null }> };
 type Payments = { payments: Array<{ orderNo: string; amount: number; status: string; paidAt: string | null; testPayment: boolean }> };
 
@@ -50,17 +40,31 @@ export default function MePage() {
   useEffect(() => {
     Promise.all([
       tmGet<Profile>("/api/talkmanager/me"),
-      tmGet<Subscription>("/api/talkmanager/me/subscription"),
+      tmGet<unknown>("/api/talkmanager/me/subscription"),
       tmGet<Devices>("/api/talkmanager/me/devices"),
       tmGet<Payments>("/api/talkmanager/me/payments"),
     ])
       .then(([nextProfile, nextSub, nextDevices, nextPayments]) => {
+        const parsed = parseCustomerSubscriptionPayload(nextSub);
+        if (!parsed) {
+          setError("이용권 정보를 확인하지 못했습니다.");
+          setProfile(nextProfile);
+          setDevices(nextDevices);
+          setPayments(nextPayments);
+          return;
+        }
         setProfile(nextProfile);
-        setSubscription(nextSub);
+        setSubscription(parsed);
         setDevices(nextDevices);
         setPayments(nextPayments);
       })
-      .catch((err: Error) => setError(err.message))
+      .catch((err: Error) => {
+        if (err instanceof TalkManagerApiError && classifyTalkManagerApiFailure(err.code) === "session") {
+          setError("세션이 만료되었습니다. 이메일 인증을 다시 진행해 주세요.");
+          return;
+        }
+        setError(err.message);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -101,8 +105,8 @@ export default function MePage() {
               <dl>
                 <dt>종류</dt><dd>{subscription.subscription.isTrial ? "무료 체험" : subscription.subscription.planCode}</dd>
                 <dt>시작일</dt><dd>{subscription.subscription.startsOn}</dd>
-                <dt>계약 종료일</dt><dd>{subscription.subscription.contractEndsOn}</dd>
-                <dt>남은 기간</dt><dd>{subscription.subscription.remainingDays}일</dd>
+                <dt>계약 종료일</dt><dd>{subscription.subscription.endsOn}</dd>
+                <dt>남은 기간</dt><dd>{subscription.subscription.remainingDays == null ? "확인 필요" : `${subscription.subscription.remainingDays}일`}</dd>
                 <dt>상태</dt><dd>{statusLabel(subscription.subscription.status)}</dd>
                 <dt>계약금액</dt><dd>{won(subscription.subscription.contractAmount)}</dd>
                 <dt>다음 결제</dt><dd>{subscription.subscription.nextBillingOn || "없음"}</dd>
@@ -117,7 +121,7 @@ export default function MePage() {
         {devices ? (
           <div className="tm-card">
             <h3>등록 PC</h3>
-            {devices.devices.length === 0 ? <p>등록된 PC가 없습니다.</p> : devices.devices.map((device) => (
+            {!Array.isArray(devices.devices) || devices.devices.length === 0 ? <p>등록된 PC가 없습니다.</p> : devices.devices.map((device) => (
               <dl key={device.displayDeviceId}>
                 <dt>PC 인증번호</dt><dd>{device.displayDeviceId}</dd>
                 <dt>상태</dt><dd>{statusLabel(device.status)}</dd>
@@ -130,7 +134,7 @@ export default function MePage() {
         {payments ? (
           <div className="tm-card">
             <h3>결제내역</h3>
-            {payments.payments.length === 0 ? <p>아직 결제한 적이 없습니다.</p> : payments.payments.map((payment) => (
+            {!Array.isArray(payments.payments) || payments.payments.length === 0 ? <p>아직 결제한 적이 없습니다.</p> : payments.payments.map((payment) => (
               <p key={payment.orderNo}>
                 {payment.orderNo} · {won(payment.amount)} · {statusLabel(payment.status)}
                 {payment.testPayment ? " · 테스트 결제" : ""}

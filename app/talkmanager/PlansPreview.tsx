@@ -2,25 +2,26 @@
 
 import { useEffect, useState } from "react";
 import { tmGet, won } from "./api";
-
-type Catalog = {
-  monthlyPrice: number;
-  trialDays: number;
-  trialEnabled: boolean;
-  plans: Array<{ planCode: string; salePrice: number; saleEnabled: boolean }>;
-};
+import { parsePlanCatalogPayload, type PlanCatalogView } from "@/lib/talkmanager-customer-view";
 
 export default function PlansPreview() {
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [catalog, setCatalog] = useState<PlanCatalogView | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    tmGet<Catalog>("/api/talkmanager/plans")
-      .then(setCatalog)
+    tmGet<unknown>("/api/talkmanager/plans")
+      .then((data) => {
+        const parsed = parsePlanCatalogPayload(data);
+        if (!parsed) {
+          setError("가격을 불러오지 못했습니다");
+          return;
+        }
+        setCatalog(parsed);
+      })
       .catch((err: Error) => setError(err.message));
   }, []);
 
-  const monthly = catalog?.plans.find((plan) => plan.planCode === "M1" && plan.saleEnabled)?.salePrice ?? catalog?.monthlyPrice;
+  const monthly = catalog?.plans.find((plan) => plan.planCode === "M1" && plan.saleEnabled)?.salePrice ?? catalog?.monthlyPrice ?? undefined;
 
   return (
     <div className="tm-price">
