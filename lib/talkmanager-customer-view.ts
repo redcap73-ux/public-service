@@ -107,6 +107,13 @@ export function describeTrialIneligibility(reasons: string[]): string {
   return "현재 무료 체험을 신청할 수 없습니다.";
 }
 
+export function trialIssuedMessage(status: string, justIssued: boolean): string {
+  if (status === "trialing") {
+    return justIssued ? "무료 체험 이용권을 발급했습니다." : "기존 무료 체험 이용권을 확인했습니다.";
+  }
+  return "무료 체험 발급 내역을 확인했습니다.";
+}
+
 function readEndsOn(source: Record<string, unknown>): string | null {
   return asIsoDate(source.contractEndsOn) ?? asIsoDate(source.endsOn);
 }

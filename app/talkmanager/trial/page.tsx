@@ -12,6 +12,7 @@ import {
   parsePlanCatalogPayload,
   parseTrialEligibilityPayload,
   parseTrialStartPayload,
+  trialIssuedMessage,
   type PlanCatalogView,
   type TrialEligibilityView,
   type TrialEntitlementView,
@@ -46,6 +47,7 @@ export default function TrialPage() {
   const [issue, setIssue] = useState<PageIssue | null>(null);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
+  const [justIssued, setJustIssued] = useState(false);
 
   async function loadCurrentEntitlement(): Promise<TrialEntitlementView | null> {
     const raw = await tmGet<unknown>("/api/talkmanager/me/subscription");
@@ -109,9 +111,11 @@ export default function TrialPage() {
       const started = parseTrialStartPayload(await tmPost<unknown>("/api/talkmanager/trial/start", {}));
       if (!started) {
         setEntitlement(null);
+        setJustIssued(false);
         setIssue({ kind: "lookup", message: "무료 체험은 처리되었지만 이용권 기간 정보를 확인하지 못했습니다." });
         return;
       }
+      setJustIssued(!started.idempotent);
       try {
         const recovered = await loadCurrentEntitlement();
         setEntitlement(recovered ?? started);
@@ -158,7 +162,7 @@ export default function TrialPage() {
         ) : null}
         {!loading && existingTrial ? (
           <div className="tm-card">
-            <p className="tm-ok">{existingTrial.status === "trialing" ? "기존 무료 체험 이용권을 확인했습니다." : "무료 체험 발급 내역을 확인했습니다."}</p>
+            <p className="tm-ok">{trialIssuedMessage(existingTrial.status, justIssued)}</p>
             <dl>
               <dt>이용권</dt><dd>무료 체험</dd>
               <dt>시작일</dt><dd>{existingTrial.startsOn}</dd>
