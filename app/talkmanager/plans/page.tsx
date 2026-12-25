@@ -97,7 +97,10 @@ export default function PlansPage() {
           <h2><span className="tm-no">2</span>기간 살펴보기</h2>
         </>
       ) : (
-        <h2>기간을 고르세요</h2>
+        <>
+          {pc === "active" ? <SetupDownload mode="owned" /> : null}
+          <h2>기간을 고르세요</h2>
+        </>
       )}
       <p className="tm-sub">가격은 서버 설정 기준이며 VAT가 포함되어 있습니다. 이용권당 PC 1대입니다.</p>
       {needsPc ? (
@@ -162,7 +165,6 @@ export default function PlansPage() {
           )}
         </>
       ) : null}
-      {pc === "active" ? <SetupDownload mode="compact" /> : null}
       <p className="tm-note">실제 PG 결제는 연결되어 있지 않습니다. 격리 테스트에서는 Mock 결제를 사용할 수 있습니다.</p>
     </CustomerSplit>
   );

@@ -35,9 +35,9 @@ const RUN_STEPS = (
 /**
  * 설치 파일 카드.
  * - full: PC 등록 전. 설치 → 프로그램 실행 → 인증 순서를 안내한다.
- * - compact: 이미 PC를 등록한 분. 새 버전 받기 링크만 작게 보인다.
+ * - owned: 이미 PC를 등록한 분(체험·이용권 포함). 재설치·새 PC용으로 한 줄 카드와 받기 버튼을 보여 준다.
  */
-export default function SetupDownload({ mode }: { mode: "full" | "compact" }) {
+export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
   const [info, setInfo] = useState<SetupInfo | null>(null);
   const [phone, setPhone] = useState(false);
   const [got, setGot] = useState(false);
@@ -60,18 +60,27 @@ export default function SetupDownload({ mode }: { mode: "full" | "compact" }) {
     }
   };
 
-  if (mode === "compact") {
-    if (!info?.available || phone) return null;
+  if (!info) return <p className="tm-note">설치 파일 정보를 확인하는 중입니다.</p>;
+
+  if (mode === "owned" && info.available && !phone) {
     return (
-      <p className="tm-setup-mini">
-        <ArrowDown size={15} />
-        <a href={info.downloadUrl} download>톡매니저 설치 파일 다시 받기</a>
-        <span>{[info.version, mb(info.size), `${day(info.uploadedAt)} 올림`].filter(Boolean).join(" · ")}</span>
-      </p>
+      <div className="tm-setup tm-setup-owned">
+        <span className="tm-setup-ico"><ArrowDown size={22} /></span>
+        <div className="tm-setup-owned-text">
+          <h3>톡매니저 설치 파일</h3>
+          <p className="tm-note">
+            {[info.version && `버전 ${info.version}`, mb(info.size), `${day(info.uploadedAt)} 올림`].filter(Boolean).join(" · ")}
+            <br />
+            다시 설치하거나 PC를 바꿀 때 받으세요.
+          </p>
+        </div>
+        <a className="go" href={info.downloadUrl} download>
+          <ArrowDown />
+          설치 파일 받기
+        </a>
+      </div>
     );
   }
-
-  if (!info) return <p className="tm-note">설치 파일 정보를 확인하는 중입니다.</p>;
 
   if (phone) {
     return (
@@ -87,7 +96,11 @@ export default function SetupDownload({ mode }: { mode: "full" | "compact" }) {
     return (
       <div className="tm-setup tm-setup-plain tm-setup-wait">
         <h3>설치 파일을 준비하고 있습니다</h3>
-        <p className="tm-note">잠시 후 다시 확인해 주세요. 이미 설치했다면 톡매니저를 실행해 등록 화면에서 인증을 마쳐 주세요.</p>
+        <p className="tm-note">
+          {mode === "owned"
+            ? "새 설치 파일을 올리는 중입니다. 잠시 후 다시 확인해 주세요."
+            : "잠시 후 다시 확인해 주세요. 이미 설치했다면 톡매니저를 실행해 등록 화면에서 인증을 마쳐 주세요."}
+        </p>
       </div>
     );
   }

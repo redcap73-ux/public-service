@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CustomerSplit from "../CustomerSplit";
+import SetupDownload from "../plans/SetupDownload";
 import { TalkManagerApiError, tmGet, tmPost, won } from "../api";
 import {
   classifyTalkManagerApiFailure,
@@ -148,6 +149,7 @@ export default function MePage() {
           )}
         </div>
       ) : null}
+      {!loading ? <SetupDownload mode="owned" /> : null}
       {devices ? (
         <div className="tm-card">
           <h3>등록 PC</h3>

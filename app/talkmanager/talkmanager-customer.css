@@ -199,6 +199,10 @@
 .tm-setup-help { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--mute); }
 .tm-lock { font-size: 14px; color: var(--deep); background: var(--soft); border-radius: 10px; padding: 8px 12px; margin: 0 0 14px; }
 .tm-c button.tm-wide { width: 100%; }
-.tm-setup-mini { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--mute); margin: 18px 0 0; }
-.tm-setup-mini svg { color: var(--rose); }
-.tm-setup-mini a { font-weight: 700; }
+.tm-setup-owned { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px 16px; margin-bottom: 26px; }
+.tm-setup-owned .tm-note { line-height: 1.5; }
+.tm-c .tm-setup-owned a.go { gap: 6px; min-height: 44px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .tm-setup-owned { grid-template-columns: auto minmax(0, 1fr); }
+  .tm-c .tm-setup-owned a.go { grid-column: 1 / -1; }
+}
