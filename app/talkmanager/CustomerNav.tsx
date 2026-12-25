@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const LINKS = [
   ["/", "소개"],
@@ -13,10 +14,23 @@ const LINKS = [
 
 export default function CustomerNav() {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // 모바일에서 메뉴가 가로로 넘칠 때 현재 페이지 메뉴가 보이도록 맞춥니다.
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current) return;
+    const left = current.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + current.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = left - 8;
+    }
+  }, [pathname]);
+
   return (
     <header className="tm-top">
       <strong>톡매니저</strong>
-      <nav aria-label="톡매니저 메뉴">
+      <nav ref={navRef} aria-label="톡매니저 메뉴">
         {LINKS.map(([href, label]) => {
           const full = href === "/" ? "/talkmanager" : `/talkmanager${href}`;
           const current = pathname === full;

@@ -44,12 +44,17 @@
   border-bottom: 1px solid var(--line);
   padding: 10px max(16px, 4vw);
   display: flex;
-  flex-wrap: wrap;
   gap: 8px 16px;
   align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
-.tm-top nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.tm-top strong { flex: none; color: var(--deep); font-size: 18px; }
+.tm-top nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.tm-top nav::-webkit-scrollbar { display: none; }
 .tm-top a, .tm-top button.nav {
+  flex: none;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -113,11 +118,65 @@
 .tm-tag { display: inline-block; padding: 3px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; background: var(--soft); color: var(--deep); }
 .tm-banner { background: #fff4d8; border: 1px solid #e2c48a; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
 .tm-ok { color: var(--ok); font-weight: 700; }
+
+/* 하위 페이지 공통 2단 구성 (CustomerSplit) */
+.tm-lead { color: #ffffffdd; margin: 0 0 8px; }
+.tm-offer .tm-price span { display: block; }
+.tm-steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 8px; }
+.tm-offer .tm-steps li { padding: 0; display: flex; gap: 12px; align-items: center; color: #ffffffaa; }
+.tm-offer .tm-steps li::before {
+  content: "";
+  position: static;
+  transform: none;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid #ffffff66;
+  border-radius: 50%;
+}
+.tm-offer .tm-steps li.on { color: #fff; font-weight: 700; }
+.tm-offer .tm-steps li.on::before { background: #fff; border-color: #fff; box-shadow: inset 0 0 0 7px var(--deep); }
+.tm-offer .tm-steps li.done::before { background: #ffffff33 center / 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E"); border-color: transparent; }
+.tm-points { margin-top: 24px; }
+.tm-bar { height: 10px; border-radius: 5px; background: #ffffff33; overflow: hidden; margin: 10px 0 6px; }
+.tm-bar i { display: block; height: 100%; background: #fff; border-radius: 5px; }
+.tm-tag.solid { background: var(--rose); color: #fff; }
+.tm-offer .tm-tag, .tm-offer .tm-price .tm-tag { display: inline-block; background: #fff; color: var(--deep); }
+.tm-card h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; font-size: 18px; margin: 0 0 10px; }
+.tm-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--soft); padding: 5px; border-radius: 12px; margin-bottom: 18px; }
+.tm-c .tm-seg button { border: 0; background: transparent; }
+.tm-c .tm-seg button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px #0002; color: var(--deep); }
+.tm-f input.tm-otp { font-size: 24px; font-weight: 700; letter-spacing: 0.5em; text-align: center; min-height: 56px; }
+.tm-trialbox { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; border: 2px dashed #c9a6a1; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+.tm-trialbox b { display: block; font-size: 18px; }
+.tm-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tm-c button.tm-plancard { position: relative; text-align: left; display: grid; gap: 4px; align-content: start; padding: 18px; border: 1.5px solid var(--line); border-radius: 14px; font-weight: 400; }
+.tm-c button.tm-plancard[aria-pressed="true"] { border-color: var(--rose); background: var(--soft); }
+.tm-c button.tm-plancard:disabled { opacity: 0.6; }
+.tm-plancard .m { font-weight: 700; font-size: 18px; }
+.tm-plancard .p { font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.tm-plancard s, .tm-plancard small { color: var(--mute); font-size: 14px; }
+.tm-plancard .tm-tag { justify-self: start; font-size: 13px; padding: 2px 10px; }
+.tm-pay { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); margin: 0; }
+.tm-pay:first-of-type { border-top: 0; }
+.tm-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
+.tm-c a.go { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border-radius: 10px; text-decoration: none; font-weight: 700; color: #fff; }
+.tm-c a.go.tm-wide { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .tm-c button.tm-plancard, .tm-top a { transition: background 0.15s, border-color 0.15s; }
+}
 @media (max-width: 760px) {
   .tm-join { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .tm-offer { padding-block: 24px; }
   .tm-offer h1 { margin: 14px 0 8px; }
   .tm-price { margin: 18px 0; padding: 14px 0; }
+  .tm-offer .tm-points { display: none; }
+  .tm-steps { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 16px; gap: 4px; }
+  .tm-offer .tm-steps li { flex-direction: column; gap: 4px; font-size: 12px; text-align: center; }
+  .tm-form { padding-block: 24px; }
+  .tm-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tm-c button.tm-plancard { padding: 14px; }
+  .tm-plancard .p { font-size: 21px; }
 }
 @media (max-width: 460px) {
   .tm-c dl { grid-template-columns: minmax(0, 1fr); gap: 0; }

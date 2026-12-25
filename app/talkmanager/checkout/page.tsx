@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import CustomerNav from "../CustomerNav";
+import CustomerSplit from "../CustomerSplit";
 import { TalkManagerApiError, tmPost, won } from "../api";
 import {
   classifyTalkManagerApiFailure,
@@ -89,9 +89,18 @@ function CheckoutInner() {
   }
 
   return (
-    <>
-      <CustomerNav />
-      <main className="tm-panel">
+    <CustomerSplit
+      title="결제 신청"
+      step={3}
+      aside={
+        <div className="tm-price">
+          <span>결제 예정 금액</span>
+          <b>{preview ? won(preview.quote.salePrice) : "확인 중"}</b>
+          <span>{preview ? `${preview.quote.months}개월 이용권 · VAT 포함` : "VAT 포함"}</span>
+        </div>
+      }
+      points={["카드번호는 입력하지 않습니다", "이용권 하나로 PC 1대에서 사용합니다"]}
+    >
         <h2>결제 신청</h2>
         <p className="tm-sub">카드번호는 입력하지 않습니다. 실제 PG 결제는 아직 연결되지 않았습니다.</p>
         {error ? <p className="tm-err" role="alert">{error}</p> : null}
@@ -151,8 +160,7 @@ function CheckoutInner() {
             <p><Link href="/talkmanager/me">내 이용권 보기</Link></p>
           </div>
         ) : null}
-      </main>
-    </>
+    </CustomerSplit>
   );
 }
 

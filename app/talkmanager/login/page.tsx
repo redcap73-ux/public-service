@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import CustomerNav from "../CustomerNav";
+import CustomerSplit from "../CustomerSplit";
 import { continueEnrollment } from "../continue-enroll";
 import { captureEnrollCode } from "../enroll-session";
 import { TalkManagerApiError, tmPost } from "../api";
@@ -65,45 +65,49 @@ export default function LoginPage() {
   }
 
   return (
-    <>
-      <CustomerNav />
-      <main className="tm-panel">
-        <h2>이메일 인증</h2>
-        <p className="tm-sub">기존 이용권 확인과 복구도 이메일 인증으로 진행합니다.</p>
-        {error ? <p className="tm-err" role="alert">{error}</p> : null}
-        {done ? (
-          <div>
-            <p className="tm-ok">{doneMessage}</p>
-            <p><Link href="/talkmanager/me">내 이용권 보기</Link></p>
-          </div>
-        ) : (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!sessionId) void requestOtp();
-              else void verify();
-            }}
-          >
-            {enrollCode ? null : (
-              <label className="tm-f">
-                <span>인증 목적</span>
-                <select value={purpose} onChange={(e) => setPurpose(e.target.value as "login" | "restore")}>
-                  <option value="login">기존 사용자 인증</option>
-                  <option value="restore">기존 이용권 복구</option>
-                </select>
-              </label>
-            )}
-            <label className="tm-f"><span>이메일</span><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
-            {sessionId ? (
-              <>
-                <p className="tm-note">인증번호 유효시간 10분. 만료 시각: {expiresAt}</p>
-                <label className="tm-f"><span>6자리 인증번호</span><input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" /></label>
-              </>
-            ) : null}
-            <button className="go tm-wide" disabled={busy} type="submit">{sessionId ? "인증하기" : "인증번호 받기"}</button>
-          </form>
-        )}
-      </main>
-    </>
+    <CustomerSplit
+      title="이메일로 인증합니다"
+      lead="기존 이용권 확인과 복구도 이메일 인증으로 진행합니다."
+      step={done ? 2 : 1}
+      points={[
+        "인증번호는 10분 동안 유효합니다",
+        "메일이 오지 않으면 스팸함을 확인해 주세요",
+        "PC를 바꿨다면 '이용권 복구'를 선택합니다",
+      ]}
+    >
+      <h2>이메일 인증</h2>
+      <p className="tm-sub">{sessionId && !done ? `인증번호를 보낸 이메일: ${email}` : "등록한 이메일로 인증번호를 받습니다."}</p>
+      {error ? <p className="tm-err" role="alert">{error}</p> : null}
+      {done ? (
+        <div className="tm-card">
+          <p className="tm-ok">{doneMessage}</p>
+          <p><Link href="/talkmanager/me">내 이용권 보기</Link></p>
+        </div>
+      ) : (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!sessionId) void requestOtp();
+            else void verify();
+          }}
+        >
+          {enrollCode ? null : (
+            <div className="tm-seg" role="group" aria-label="인증 목적">
+              <button type="button" aria-pressed={purpose === "login"} disabled={Boolean(sessionId)} onClick={() => setPurpose("login")}>기존 사용자 인증</button>
+              <button type="button" aria-pressed={purpose === "restore"} disabled={Boolean(sessionId)} onClick={() => setPurpose("restore")}>이용권 복구</button>
+            </div>
+          )}
+          <label className="tm-f"><span>이메일</span><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
+          {sessionId ? (
+            <>
+              <label className="tm-f"><span>6자리 인증번호</span><input className="tm-otp" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" /></label>
+              <p className="tm-note">인증번호 유효시간 10분. 만료 시각: {expiresAt}</p>
+            </>
+          ) : null}
+          <button className="go tm-wide" disabled={busy} type="submit">{sessionId ? "인증하기" : "인증번호 받기"}</button>
+          {sessionId ? null : <p><Link href="/talkmanager/join">처음이라면 사용자 등록</Link></p>}
+        </form>
+      )}
+    </CustomerSplit>
   );
 }

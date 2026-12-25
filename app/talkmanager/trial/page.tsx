@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import CustomerNav from "../CustomerNav";
+import CustomerSplit from "../CustomerSplit";
 import { TalkManagerApiError, tmGet, tmPost } from "../api";
 import {
   classifyTalkManagerApiFailure,
@@ -144,9 +144,18 @@ export default function TrialPage() {
   const canStart = Boolean(eligibility?.eligible && !entitlement && !issue);
 
   return (
-    <>
-      <CustomerNav />
-      <main className="tm-panel">
+    <CustomerSplit
+      title="무료 체험"
+      step={3}
+      aside={
+        <div className="tm-price">
+          <span>체험 기간</span>
+          <b>{catalog ? (catalog.trialEnabled ? `${catalog.trialDays}일` : "제공 안 함") : "확인 중"}</b>
+          <span>유료 이용권과 같은 기능 · PC 1대</span>
+        </div>
+      }
+      points={["카드 등록이 필요하지 않습니다", "관리자 승인 없이 바로 시작합니다", "자동으로 유료 전환되지 않습니다"]}
+    >
         <h2>무료 체험</h2>
         <p className="tm-sub">카드 등록과 관리자 승인은 필요하지 않습니다. 자동으로 유료 전환되지 않습니다.</p>
         {loading ? <p>이용권 정보를 불러오는 중입니다.</p> : null}
@@ -189,7 +198,7 @@ export default function TrialPage() {
           <p className="tm-err">{describeTrialIneligibility(eligibility.reasons)}</p>
         ) : null}
         {!loading && canStart ? (
-          <button className="go" type="button" disabled={starting} onClick={() => void start()}>
+          <button className="go tm-wide" type="button" disabled={starting} onClick={() => void start()}>
             {starting ? "무료 체험을 시작하는 중입니다." : "무료 체험 시작"}
           </button>
         ) : null}
@@ -211,7 +220,6 @@ export default function TrialPage() {
         {!loading && !existingTrial && eligibility?.eligible === false ? (
           <p className="tm-note">무료 체험 자격이 확인되지 않으면 신청 버튼을 표시하지 않습니다.</p>
         ) : null}
-      </main>
-    </>
+    </CustomerSplit>
   );
 }

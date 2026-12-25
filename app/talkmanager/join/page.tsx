@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import CustomerNav from "../CustomerNav";
-import { continueEnrollment } from "../continue-enroll";
+import CustomerSplit from "../CustomerSplit";
+import { continueEnrollment, routeAfterAuth } from "../continue-enroll";
 import { captureEnrollCode } from "../enroll-session";
 import { TalkManagerApiError, tmPost } from "../api";
 
@@ -84,11 +84,15 @@ export default function JoinPage() {
       });
       const result = enrollCode
         ? await continueEnrollment("")
-        : { next: "/talkmanager/plans" as const, message: "등록이 완료되었습니다. 이용권을 선택해 주세요." };
+        : registered.existingUser
+          ? await routeAfterAuth()
+          : { next: "/talkmanager/plans" as const, message: "등록이 완료되었습니다. 이용권을 선택해 주세요." };
       setDoneMessage(
         registered.existingUser
           ? `기존 사용자로 확인되었습니다. ${result.message}`
-          : result.message,
+          : enrollCode
+            ? result.message
+            : "등록이 완료되었습니다. 이용권을 선택해 주세요.",
       );
       setStep("done");
       router.push(result.next);
@@ -99,52 +103,75 @@ export default function JoinPage() {
     }
   }
 
+  const stepIndex = step === "form" ? 0 : step === "otp" ? 1 : 2;
+
   return (
-    <>
-      <CustomerNav />
-      <main className="tm-panel">
-        <h2>사용자 등록</h2>
-        <p className="tm-sub">이름, 이메일, 휴대전화로 등록합니다. 로그인 비밀번호는 만들지 않습니다.</p>
-        {error ? <p className="tm-err" role="alert">{error}</p> : null}
-        {step === "form" ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void requestOtp();
-            }}
-          >
-            <label className="tm-f"><span>이름</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
-            <label className="tm-f"><span>이메일</span><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
-            <label className="tm-f"><span>휴대전화</span><input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" required /></label>
-            <label className="tm-f"><span>소속회사명 (선택)</span><input value={companyName} onChange={(e) => setCompanyName(e.target.value)} autoComplete="organization" /></label>
+    <CustomerSplit
+      title="이메일 하나로 등록합니다"
+      lead="비밀번호는 만들지 않습니다. 이메일 인증번호로 본인을 확인합니다."
+      step={stepIndex}
+      points={[
+        "명단과 메시지는 사용자 PC에서 처리합니다",
+        "이용권 하나로 PC 1대에서 사용합니다",
+        "카드 등록 없이 무료 체험을 확인할 수 있습니다",
+      ]}
+    >
+      <h2>{step === "otp" ? "이메일 인증" : "사용자 등록"}</h2>
+      <p className="tm-sub">
+        {step === "otp" ? `인증번호를 보낸 이메일: ${email}` : "이름, 이메일, 휴대전화로 등록합니다. 로그인 비밀번호는 만들지 않습니다."}
+      </p>
+      {error ? <p className="tm-err" role="alert">{error}</p> : null}
+      {step === "form" ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void requestOtp();
+          }}
+        >
+          <label className="tm-f"><span>이름</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
+          <label className="tm-f"><span>이메일</span><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
+          <label className="tm-f"><span>휴대전화</span><input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" required /></label>
+          <label className="tm-f"><span>소속회사명 (선택)</span><input value={companyName} onChange={(e) => setCompanyName(e.target.value)} autoComplete="organization" /></label>
+          <div className="tm-terms">
+            <label className="tm-ck">
+              <input
+                type="checkbox"
+                checked={terms && privacy}
+                onChange={(e) => {
+                  setTerms(e.target.checked);
+                  setPrivacy(e.target.checked);
+                }}
+              />
+              <span><b>전체 동의</b></span>
+            </label>
             <label className="tm-ck"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>이용약관에 동의합니다. (필수) 약관 전문은 확정 전이며, 현재 서버가 인정하는 동의 버전으로 기록됩니다.</span></label>
             <label className="tm-ck"><input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} /><span>개인정보 수집 및 이용에 동의합니다. (필수) 처리방침 전문은 확정 전입니다.</span></label>
-            <button className="go tm-wide" disabled={busy || !terms || !privacy} type="submit">이메일 인증번호 받기</button>
-          </form>
-        ) : null}
-        {step === "otp" ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void verifyAndRegister();
-            }}
-          >
-            <p className="tm-note">인증번호 유효시간은 10분입니다. 만료 시각: {expiresAt || "확인 중"}</p>
-            <p className="tm-note">재발송은 {resendAfter}초 후에 할 수 있습니다.</p>
-            <label className="tm-f"><span>6자리 인증번호</span><input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" required /></label>
-            <button className="go tm-wide" disabled={busy || otp.length !== 6} type="submit">인증하고 등록하기</button>
-            <button className="link" type="button" disabled={busy || resendAfter > 0} onClick={() => void requestOtp()}>
-              {resendAfter > 0 ? `인증번호 다시 받기 (${resendAfter}초)` : "인증번호 다시 받기"}
-            </button>
-          </form>
-        ) : null}
-        {step === "done" ? (
-          <div>
-            <p className="tm-ok">{doneMessage}</p>
-            <p><Link href="/talkmanager/me">내 이용권 보기</Link></p>
           </div>
-        ) : null}
-      </main>
-    </>
+          <button className="go tm-wide" disabled={busy || !terms || !privacy} type="submit">이메일 인증번호 받기</button>
+          <p><Link href="/talkmanager/login">이미 등록했다면 이메일로 인증</Link></p>
+        </form>
+      ) : null}
+      {step === "otp" ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void verifyAndRegister();
+          }}
+        >
+          <label className="tm-f"><span>6자리 인증번호</span><input className="tm-otp" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" required /></label>
+          <p className="tm-note">인증번호 유효시간은 10분입니다. 만료 시각: {expiresAt || "확인 중"}</p>
+          <button className="go tm-wide" disabled={busy || otp.length !== 6} type="submit">인증하고 등록하기</button>
+          <button className="link" type="button" disabled={busy || resendAfter > 0} onClick={() => void requestOtp()}>
+            {resendAfter > 0 ? `인증번호 다시 받기 (${resendAfter}초)` : "인증번호 다시 받기"}
+          </button>
+        </form>
+      ) : null}
+      {step === "done" ? (
+        <div className="tm-card">
+          <p className="tm-ok">{doneMessage}</p>
+          <p><Link href="/talkmanager/me">내 이용권 보기</Link></p>
+        </div>
+      ) : null}
+    </CustomerSplit>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import CustomerNav from "../CustomerNav";
+import CustomerSplit from "../CustomerSplit";
 import { continueEnrollment } from "../continue-enroll";
 import { captureEnrollCode } from "../enroll-session";
 import { TalkManagerApiError, tmGet } from "../api";
@@ -49,9 +49,12 @@ export default function EnrollPage() {
   }, [code, auth]);
 
   return (
-    <>
-      <CustomerNav />
-      <main className="tm-panel">
+    <CustomerSplit
+      title="PC를 연결합니다"
+      lead="톡매니저 프로그램에서 시작한 등록을 이 화면에서 마무리합니다."
+      step={2}
+      points={["이용권 하나로 PC 1대에서 사용합니다", "연결이 끝나면 이용권 화면으로 이동합니다"]}
+    >
         <h2>PC 연결</h2>
         <p className="tm-sub">이메일 인증이 끝나면 사용 중인 PC와 자동으로 연결됩니다.</p>
         <div className="tm-card">
@@ -60,7 +63,6 @@ export default function EnrollPage() {
           {auth === false ? <p><Link href="/talkmanager/login">이메일 인증하기</Link></p> : null}
         </div>
         <p className="tm-note">연결이 끊겼다면 톡매니저에서 등록을 다시 시작해 주세요.</p>
-      </main>
-    </>
+    </CustomerSplit>
   );
 }
