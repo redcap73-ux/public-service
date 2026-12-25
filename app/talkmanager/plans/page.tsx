@@ -3,16 +3,51 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CustomerSplit from "../CustomerSplit";
-import { tmGet, won } from "../api";
-import { parsePlanCatalogPayload, type PlanCatalogView } from "@/lib/talkmanager-customer-view";
+import SetupDownload from "./SetupDownload";
+import { TalkManagerApiError, tmGet, won } from "../api";
+import type { CustomerAuthStatus } from "../after-auth-route";
+import {
+  classifyTalkManagerApiFailure,
+  parsePlanCatalogPayload,
+  type PlanCatalogView,
+} from "@/lib/talkmanager-customer-view";
 
 type Catalog = PlanCatalogView;
+
+/** active: PC 등록 완료 · none: 아직 등록 전(인증 세션 없음 포함) · unknown: 확인 실패(막지 않음) */
+type PcState = "checking" | "active" | "none" | "unknown";
+
+async function readPcState(): Promise<PcState> {
+  try {
+    const status = await tmGet<CustomerAuthStatus>("/api/talkmanager/status");
+    return status.deviceStatus === "active" ? "active" : "none";
+  } catch (err) {
+    const kind = err instanceof TalkManagerApiError ? classifyTalkManagerApiFailure(err.code) : "other";
+    return kind === "session" || kind === "device" ? "none" : "unknown";
+  }
+}
 
 export default function PlansPage() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [picked, setPicked] = useState("");
+  // 결제는 등록된 PC가 있어야 진행됩니다. 등록 전이면 설치·실행 안내를 먼저 보여 주고 선택 버튼만 막습니다.
+  const [pc, setPc] = useState<PcState>("checking");
+
+  useEffect(() => {
+    let alive = true;
+    const check = () => readPcState().then((next) => alive && setPc(next));
+    check();
+    // 프로그램에서 인증을 마치고 이 탭으로 돌아오면 다시 확인합니다.
+    const onFocus = () => check();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      alive = false;
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
+  const needsPc = pc === "none";
 
   useEffect(() => {
     tmGet<unknown>("/api/talkmanager/plans")
@@ -53,8 +88,21 @@ export default function PlansPage() {
         "길게 선택할수록 월 환산 금액이 낮아집니다",
       ]}
     >
-      <h2>기간을 고르세요</h2>
+      {pc === "checking" ? <p className="tm-note">PC 등록 상태를 확인하는 중입니다.</p> : null}
+      {needsPc ? (
+        <>
+          <h2><span className="tm-no">1</span>프로그램 설치</h2>
+          <p className="tm-sub">톡매니저는 Windows PC에 설치해서 사용합니다. 이용권은 PC를 등록한 뒤에 고를 수 있습니다.</p>
+          <SetupDownload mode="full" />
+          <h2><span className="tm-no">2</span>기간 살펴보기</h2>
+        </>
+      ) : (
+        <h2>기간을 고르세요</h2>
+      )}
       <p className="tm-sub">가격은 서버 설정 기준이며 VAT가 포함되어 있습니다. 이용권당 PC 1대입니다.</p>
+      {needsPc ? (
+        <p className="tm-lock">가격은 미리 볼 수 있어요. 톡매니저를 실행해 인증을 마치면 이 화면에서 바로 선택할 수 있습니다.</p>
+      ) : null}
       {error ? <p className="tm-err" role="alert">{error}</p> : null}
       {loading ? <p>이용권 가격을 불러오는 중입니다.</p> : null}
       {catalog ? (
@@ -66,7 +114,7 @@ export default function PlansPage() {
                 {catalog.trialEnabled ? "유료 이용권과 같은 기능, 카드 등록 없음" : "현재 무료 체험은 제공되지 않습니다."}
               </span>
             </div>
-            {catalog.trialEnabled ? <Link href="/talkmanager/trial">체험 시작</Link> : null}
+            {catalog.trialEnabled && !needsPc && pc !== "checking" ? <Link href="/talkmanager/trial">체험 시작</Link> : null}
           </div>
           <div className="tm-plans">
             {catalog.plans.map((plan) => (
@@ -99,15 +147,22 @@ export default function PlansPage() {
                   <dt>결제 주기</dt><dd>{selected.months}개월</dd>
                 </dl>
               </div>
-              <Link className="go tm-wide" href={`/talkmanager/checkout?plan=${selected.planCode}`}>
-                {selected.months}개월 이용권 선택 · {won(selected.salePrice)}
-              </Link>
+              {needsPc || pc === "checking" ? (
+                <button type="button" className="tm-wide" disabled>
+                  {needsPc ? "PC 등록 후 선택할 수 있습니다" : "PC 등록 상태 확인 중"}
+                </button>
+              ) : (
+                <Link className="go tm-wide" href={`/talkmanager/checkout?plan=${selected.planCode}`}>
+                  {selected.months}개월 이용권 선택 · {won(selected.salePrice)}
+                </Link>
+              )}
             </>
           ) : (
             <p className="tm-err">현재 판매 중인 이용권이 없습니다.</p>
           )}
         </>
       ) : null}
+      {pc === "active" ? <SetupDownload mode="compact" /> : null}
       <p className="tm-note">실제 PG 결제는 연결되어 있지 않습니다. 격리 테스트에서는 Mock 결제를 사용할 수 있습니다.</p>
     </CustomerSplit>
   );
