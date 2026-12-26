@@ -29,8 +29,8 @@ export default function CustomerNav() {
 
   return (
     <header className="tm-top">
-      <strong>톡매니저</strong>
-      <nav ref={navRef} aria-label="톡매니저 메뉴">
+      <strong>톡비서</strong>
+      <nav ref={navRef} aria-label="톡비서 메뉴">
         {LINKS.map(([href, label]) => {
           const full = href === "/" ? "/talkmanager" : `/talkmanager${href}`;
           const current = pathname === full;

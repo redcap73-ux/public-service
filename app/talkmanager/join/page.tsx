@@ -154,7 +154,7 @@ export default function JoinPage() {
             <div className="tm-ck-row">
               <label className="tm-ck">
                 <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-                <span><em className="tm-req">[필수]</em> 톡매니저 소프트웨어 이용약관 동의</span>
+                <span><em className="tm-req">[필수]</em> 톡비서 소프트웨어 이용약관 동의</span>
               </label>
               <button className="link tm-view" type="button" aria-expanded={openBox === "terms"} aria-controls="tm-box-terms" onClick={() => toggleBox("terms")}>
                 {openBox === "terms" ? "닫기" : "보기"}

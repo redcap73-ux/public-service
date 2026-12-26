@@ -92,7 +92,7 @@ export default function PlansPage() {
       {needsPc ? (
         <>
           <h2><span className="tm-no">1</span>프로그램 설치</h2>
-          <p className="tm-sub">톡매니저는 Windows PC에 설치해서 사용합니다. 이용권은 PC를 등록한 뒤에 고를 수 있습니다.</p>
+          <p className="tm-sub">톡비서는 Windows PC에 설치해서 사용합니다. 이용권은 PC를 등록한 뒤에 고를 수 있습니다.</p>
           <SetupDownload mode="full" />
           <h2><span className="tm-no">2</span>기간 살펴보기</h2>
         </>
@@ -104,7 +104,7 @@ export default function PlansPage() {
       )}
       <p className="tm-sub">가격은 서버 설정 기준이며 VAT가 포함되어 있습니다. 이용권당 PC 1대입니다.</p>
       {needsPc ? (
-        <p className="tm-lock">가격은 미리 볼 수 있어요. 톡매니저를 실행해 인증을 마치면 이 화면에서 바로 선택할 수 있습니다.</p>
+        <p className="tm-lock">가격은 미리 볼 수 있어요. 톡비서를 실행해 인증을 마치면 이 화면에서 바로 선택할 수 있습니다.</p>
       ) : null}
       {error ? <p className="tm-err" role="alert">{error}</p> : null}
       {loading ? <p>이용권 가격을 불러오는 중입니다.</p> : null}
@@ -120,17 +120,16 @@ export default function PlansPage() {
             {catalog.trialEnabled && !needsPc && pc !== "checking" ? <Link href="/talkmanager/trial">체험 시작</Link> : null}
           </div>
           <div className="tm-plans">
-            {catalog.plans.map((plan) => (
+            {salePlans.map((plan) => (
               <button
                 key={plan.planCode}
                 type="button"
                 className="tm-plancard"
                 aria-pressed={selected?.planCode === plan.planCode}
-                disabled={!plan.saleEnabled}
                 onClick={() => setPicked(plan.planCode)}
               >
                 <span className={plan.discountRate > 0 ? "tm-tag solid" : "tm-tag"}>
-                  {!plan.saleEnabled ? "판매 중지" : plan.discountRate > 0 ? `${plan.discountRate}% 할인` : "기본"}
+                  {plan.discountRate > 0 ? `${plan.discountRate}% 할인` : "기본"}
                 </span>
                 <span className="m">{plan.months}개월</span>
                 <span className="p">{won(plan.salePrice)}</span>

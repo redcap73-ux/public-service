@@ -4,8 +4,8 @@ import CustomerFooter from "./CustomerFooter";
 import "./talkmanager-customer.css";
 
 export const metadata: Metadata = {
-  title: "톡매니저",
-  description: "톡매니저 이용권 등록과 조회",
+  title: "톡비서",
+  description: "톡비서 이용권 등록과 조회",
 };
 
 export default function TalkManagerCustomerLayout({ children }: { children: ReactNode }) {

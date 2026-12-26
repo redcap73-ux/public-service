@@ -29,7 +29,7 @@ function issueFromError(error: unknown, fallback: string): PageIssue {
   if (error instanceof TalkManagerApiError) {
     const kind = classifyTalkManagerApiFailure(error.code);
     if (kind === "session") return { kind, message: "세션이 만료되었습니다. 이메일 인증을 다시 진행해 주세요." };
-    if (kind === "device") return { kind, message: "PC 등록이 완료되지 않았습니다. 톡매니저에서 PC 연결을 먼저 진행해 주세요." };
+    if (kind === "device") return { kind, message: "PC 등록이 완료되지 않았습니다. 톡비서에서 PC 연결을 먼저 진행해 주세요." };
     if (kind === "internal") return { kind, message: error.message || "내부 API 오류로 이용권 정보를 확인하지 못했습니다." };
     return { kind: "other", message: error.message || fallback };
   }

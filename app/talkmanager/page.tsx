@@ -8,7 +8,7 @@ export default function TalkManagerHomePage() {
       <CustomerNav />
       <main className="tm-join">
         <section className="tm-offer">
-          <p className="tm-brand">톡매니저</p>
+          <p className="tm-brand">톡비서</p>
           <h1>Windows PC에서 쓰는 업무 자동화</h1>
           <p>카카오톡 PC 프로그램을 활용해 메시지와 첨부파일 발송을 돕습니다. 카카오 공식 서비스가 아닙니다.</p>
           <PlansPreview />

@@ -19,7 +19,7 @@ export default function EnrollPage() {
   useEffect(() => {
     const saved = captureEnrollCode();
     setCode(saved);
-    setStatus(saved ? "인증이 끝나면 PC 연결을 자동으로 진행합니다." : "톡매니저에서 등록을 시작해 주세요.");
+    setStatus(saved ? "인증이 끝나면 PC 연결을 자동으로 진행합니다." : "톡비서에서 등록을 시작해 주세요.");
     tmGet<{ authenticated: boolean }>("/api/talkmanager/auth/session")
       .then((data) => setAuth(Boolean(data.authenticated)))
       .catch(() => setAuth(false));
@@ -51,7 +51,7 @@ export default function EnrollPage() {
   return (
     <CustomerSplit
       title="PC를 연결합니다"
-      lead="톡매니저 프로그램에서 시작한 등록을 이 화면에서 마무리합니다."
+      lead="톡비서 프로그램에서 시작한 등록을 이 화면에서 마무리합니다."
       step={2}
       points={["이용권 하나로 PC 1대에서 사용합니다", "연결이 끝나면 이용권 화면으로 이동합니다"]}
     >
@@ -62,7 +62,7 @@ export default function EnrollPage() {
           {error ? <p className="tm-err" role="alert">{error}</p> : null}
           {auth === false ? <p><Link href="/talkmanager/login">이메일 인증하기</Link></p> : null}
         </div>
-        <p className="tm-note">연결이 끊겼다면 톡매니저에서 등록을 다시 시작해 주세요.</p>
+        <p className="tm-note">연결이 끊겼다면 톡비서에서 등록을 다시 시작해 주세요.</p>
     </CustomerSplit>
   );
 }

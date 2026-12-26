@@ -5,8 +5,8 @@ import LegalBody from "../LegalBody";
 import { PRIVACY } from "../legal";
 
 export const metadata: Metadata = {
-  title: "개인정보 처리방침 | 톡매니저",
-  description: "톡매니저 개인정보 처리방침",
+  title: "개인정보 처리방침 | 톡비서",
+  description: "톡비서 개인정보 처리방침",
 };
 
 export default function PrivacyPage() {

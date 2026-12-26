@@ -5,8 +5,8 @@ import LegalBody from "../LegalBody";
 import { TERMS } from "../legal";
 
 export const metadata: Metadata = {
-  title: "이용약관 | 톡매니저",
-  description: "톡매니저 소프트웨어 이용약관",
+  title: "이용약관 | 톡비서",
+  description: "톡비서 소프트웨어 이용약관",
 };
 
 export default function TermsPage() {

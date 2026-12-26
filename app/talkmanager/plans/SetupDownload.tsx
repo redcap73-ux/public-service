@@ -42,7 +42,7 @@ function HashLine({ sha256, fileName }: { sha256?: string; fileName: string }) {
 const RUN_STEPS = (
   <ol className="tm-setup-help">
     <li>받은 설치 파일을 실행해 설치합니다. &quot;Windows의 PC 보호&quot; 창이 뜨면 <b>추가 정보 → 실행</b>을 누릅니다.</li>
-    <li>설치한 <b>톡매니저를 실행</b>하면 브라우저에 등록 화면이 열립니다.</li>
+    <li>설치한 <b>톡비서를 실행</b>하면 브라우저에 등록 화면이 열립니다.</li>
     <li>등록한 이메일로 인증을 마치면 이 화면으로 돌아와 이용권을 고를 수 있습니다.</li>
   </ol>
 );
@@ -82,7 +82,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
       <div className="tm-setup tm-setup-owned">
         <span className="tm-setup-ico"><ArrowDown size={22} /></span>
         <div className="tm-setup-owned-text">
-          <h3>톡매니저 설치 파일</h3>
+          <h3>톡비서 설치 파일</h3>
           <p className="tm-note">
             {[info.version && `버전 ${info.version}`, mb(info.size), `${day(info.uploadedAt)} 올림`].filter(Boolean).join(" · ")}
             <br />
@@ -102,7 +102,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
     return (
       <div className="tm-setup tm-setup-plain">
         <h3>PC에서 설치해 주세요</h3>
-        <p className="tm-note">톡매니저는 Windows PC 프로그램이라 휴대폰에는 설치할 수 없습니다. 이 주소를 PC에서 열면 설치 파일을 받을 수 있습니다.</p>
+        <p className="tm-note">톡비서는 Windows PC 프로그램이라 휴대폰에는 설치할 수 없습니다. 이 주소를 PC에서 열면 설치 파일을 받을 수 있습니다.</p>
         <button type="button" onClick={copy}>{copied ? "주소를 복사했습니다" : "PC에서 열 주소 복사"}</button>
       </div>
     );
@@ -115,7 +115,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
         <p className="tm-note">
           {mode === "owned"
             ? "새 설치 파일을 올리는 중입니다. 잠시 후 다시 확인해 주세요."
-            : "잠시 후 다시 확인해 주세요. 이미 설치했다면 톡매니저를 실행해 등록 화면에서 인증을 마쳐 주세요."}
+            : "잠시 후 다시 확인해 주세요. 이미 설치했다면 톡비서를 실행해 등록 화면에서 인증을 마쳐 주세요."}
         </p>
       </div>
     );
@@ -126,7 +126,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
       <div className="tm-setup-head">
         <span className="tm-setup-ico"><ArrowDown size={24} /></span>
         <div>
-          <h3>톡매니저 설치 파일</h3>
+          <h3>톡비서 설치 파일</h3>
           <p className="tm-note">Windows 10 · 11 (64비트)</p>
         </div>
       </div>
@@ -142,7 +142,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
         설치 파일 받기
       </a>
       {got ? (
-        <p className="tm-ok" role="status">✓ 내려받기를 시작했습니다. 설치한 뒤 톡매니저를 실행해 주세요.</p>
+        <p className="tm-ok" role="status">✓ 내려받기를 시작했습니다. 설치한 뒤 톡비서를 실행해 주세요.</p>
       ) : null}
       {RUN_STEPS}
     </div>

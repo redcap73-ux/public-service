@@ -23,7 +23,7 @@ export function routeByStatus(status: CustomerAuthStatus | null): ContinueResult
     return { next: "/talkmanager/trial", message: "기존 무료 체험 이용권을 확인했습니다." };
   }
   if (status?.subscriptionStatus === "active") {
-    return { next: "/talkmanager/me", message: "기존 이용권을 확인했습니다. 톡매니저에서 이어서 진행합니다." };
+    return { next: "/talkmanager/me", message: "기존 이용권을 확인했습니다. 톡비서에서 이어서 진행합니다." };
   }
   if (status?.subscriptionStatus === "expired") {
     return {

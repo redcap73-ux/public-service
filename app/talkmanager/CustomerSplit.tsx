@@ -21,7 +21,7 @@ export default function CustomerSplit({ title, lead, step, aside, points, childr
       <CustomerNav />
       <main className="tm-join">
         <section className="tm-offer">
-          <p className="tm-brand">톡매니저</p>
+          <p className="tm-brand">톡비서</p>
           <h1>{title}</h1>
           {lead ? <p className="tm-lead">{lead}</p> : null}
           {aside}
