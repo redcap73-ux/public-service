@@ -9,12 +9,13 @@ export const PROOF_COOKIE = 'tm_otp_proof';
 
 const cookieSecure = process.env.NODE_ENV === 'production';
 
+// 로그인 쿠키는 maxAge가 없는 브라우저 세션 쿠키다. 브라우저를 닫으면 사라지고,
+// 열어 둔 채여도 서버 세션(WithGenieOn WEB_SESSION_TTL_MS, 1일)이 끝나면 다시 인증해야 한다.
 export const CUSTOMER_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: cookieSecure,
   sameSite: 'lax' as const,
   path: '/',
-  maxAge: 14 * 24 * 60 * 60,
 };
 
 export const CSRF_COOKIE_OPTIONS = {
@@ -22,7 +23,6 @@ export const CSRF_COOKIE_OPTIONS = {
   secure: cookieSecure,
   sameSite: 'lax' as const,
   path: '/',
-  maxAge: 14 * 24 * 60 * 60,
 };
 
 export function readCookie(request: Request, name: string): string | null {
@@ -79,12 +79,10 @@ export function applyProofCookie(response: NextResponse, proofToken: string) {
   });
 }
 
-export function applyCustomerSession(response: NextResponse, sessionToken: string, expiresAt?: string) {
-  const maxAge = expiresAt
-    ? Math.max(60, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000))
-    : CUSTOMER_COOKIE_OPTIONS.maxAge;
-  response.cookies.set(CUSTOMER_COOKIE, sessionToken, { ...CUSTOMER_COOKIE_OPTIONS, maxAge });
-  response.cookies.set(CSRF_COOKIE, newCsrfToken(), { ...CSRF_COOKIE_OPTIONS, maxAge });
+/** 만료 시각(expiresAt)은 서버가 검사하므로 쿠키에는 넣지 않는다(브라우저 세션 쿠키). */
+export function applyCustomerSession(response: NextResponse, sessionToken: string, _expiresAt?: string) {
+  response.cookies.set(CUSTOMER_COOKIE, sessionToken, CUSTOMER_COOKIE_OPTIONS);
+  response.cookies.set(CSRF_COOKIE, newCsrfToken(), CSRF_COOKIE_OPTIONS);
 }
 
 export function clearCustomerSession(response: NextResponse) {

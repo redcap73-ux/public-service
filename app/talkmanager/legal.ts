@@ -161,8 +161,8 @@ export const PRIVACY: LegalDoc = {
           table: {
             head: ["쿠키", "용도", "보관 기간"],
             rows: [
-              ["tm_customer_session", "이메일 인증 후 로그인 상태 유지", "최대 14일"],
-              ["tm_csrf", "위조 요청(CSRF) 방지", "최대 14일"],
+              ["tm_customer_session", "이메일 인증 후 로그인 상태 유지", "브라우저를 닫을 때까지(최대 1일)"],
+              ["tm_csrf", "위조 요청(CSRF) 방지", "브라우저를 닫을 때까지"],
               ["tm_otp_proof", "인증번호 확인 결과 임시 보관", "10분"],
             ],
           },
