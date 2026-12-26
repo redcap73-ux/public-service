@@ -25,6 +25,7 @@ const ALLOWED_PATHS = new Set([
   '/api/internal/talkmanager/checkout/prepare',
   '/api/internal/talkmanager/checkout/mock',
   '/api/internal/talkmanager/checkout/requery',
+  '/api/internal/talkmanager/error-report',
 ]);
 
 function getInternalBaseUrl() {
@@ -48,7 +49,7 @@ export type TalkManagerInternalResult = {
 export async function callTalkManagerInternal(
   path: string,
   payload: Record<string, unknown>,
-  options?: { retry?: boolean },
+  options?: { retry?: boolean; timeoutMs?: number },
 ): Promise<TalkManagerInternalResult> {
   if (!ALLOWED_PATHS.has(path)) {
     throw new Error('허용되지 않은 내부 API 경로입니다.');
@@ -57,7 +58,7 @@ export async function callTalkManagerInternal(
   const url = `${getInternalBaseUrl()}${path}`;
   const attempt = async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), options?.timeoutMs ?? 8000);
     try {
       const response = await fetch(url, {
         method: 'POST',
