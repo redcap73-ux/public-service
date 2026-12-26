@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { promises as fs } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, promises as fs } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -52,14 +53,43 @@ export async function findLatestSetup(dir = setupDir()): Promise<SetupFile | nul
   return latest;
 }
 
+// 같은 파일(경로·크기·수정 시각이 같으면)은 SHA-256을 한 번만 계산합니다.
+const hashCache = new Map<string, Promise<string>>();
+
+function hashFile(fullPath: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash('sha256');
+    createReadStream(fullPath)
+      .on('data', (chunk) => hash.update(chunk))
+      .on('error', reject)
+      .on('end', () => resolve(hash.digest('hex')));
+  });
+}
+
+/** 받은 파일이 서버에 올린 파일과 같은지 고객이 확인할 수 있게 SHA-256을 돌려준다. */
+export function setupSha256(file: SetupFile): Promise<string> {
+  const key = `${file.fullPath}|${file.size}|${file.modifiedAt.getTime()}`;
+  let pending = hashCache.get(key);
+  if (!pending) {
+    hashCache.clear();
+    pending = hashFile(file.fullPath).catch((error) => {
+      hashCache.delete(key);
+      throw error;
+    });
+    hashCache.set(key, pending);
+  }
+  return pending;
+}
+
 /** 화면에 보여 줄 정보. 서버 경로는 내보내지 않는다. */
-export function publicSetupInfo(file: SetupFile) {
+export async function publicSetupInfo(file: SetupFile) {
   return {
     available: true,
     fileName: file.name,
     size: file.size,
     version: file.version,
     uploadedAt: file.modifiedAt.toISOString(),
+    sha256: await setupSha256(file).catch(() => ''),
     downloadUrl: '/api/talkmanager/download',
   };
 }

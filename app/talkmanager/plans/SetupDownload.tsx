@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 type SetupInfo =
   | { available: false }
-  | { available: true; fileName: string; size: number; version: string; uploadedAt: string; downloadUrl: string };
+  | { available: true; fileName: string; size: number; version: string; uploadedAt: string; sha256?: string; downloadUrl: string };
 
 function mb(size: number) {
   return `${(size / 1024 / 1024).toFixed(1)}MB`;
@@ -23,6 +23,21 @@ const ArrowDown = ({ size = 18 }: { size?: number }) => (
     <path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" />
   </svg>
 );
+
+/** 받은 파일이 원본과 같은지 확인하는 SHA-256 값과 확인 방법 */
+function HashLine({ sha256, fileName }: { sha256?: string; fileName: string }) {
+  if (!sha256) return null;
+  return (
+    <details className="tm-hash">
+      <summary>파일 확인값 (SHA-256)</summary>
+      <code>{sha256}</code>
+      <span>
+        받은 파일이 원본과 같은지 확인하려면 받은 폴더의 PowerShell에서{" "}
+        <code>Get-FileHash {fileName}</code>를 실행해 Hash 값이 위와 같은지 보세요.
+      </span>
+    </details>
+  );
+}
 
 const RUN_STEPS = (
   <ol className="tm-setup-help">
@@ -73,6 +88,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
             <br />
             다시 설치하거나 PC를 바꿀 때 받으세요.
           </p>
+          <HashLine sha256={info.sha256} fileName={info.fileName} />
         </div>
         <a className="go" href={info.downloadUrl} download>
           <ArrowDown />
@@ -120,6 +136,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
         <li>올린 날<b>{day(info.uploadedAt)}</b></li>
         <li>파일<b>{info.fileName}</b></li>
       </ul>
+      <HashLine sha256={info.sha256} fileName={info.fileName} />
       <a className="go tm-wide" href={info.downloadUrl} download onClick={() => setGot(true)}>
         <ArrowDown />
         설치 파일 받기

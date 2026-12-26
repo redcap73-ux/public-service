@@ -206,3 +206,7 @@
   .tm-setup-owned { grid-template-columns: auto minmax(0, 1fr); }
   .tm-c .tm-setup-owned a.go { grid-column: 1 / -1; }
 }
+.tm-hash { font-size: 13px; color: var(--mute); }
+.tm-hash summary { cursor: pointer; color: var(--deep); font-weight: 700; width: fit-content; }
+.tm-hash > code { display: block; margin: 6px 0; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; word-break: break-all; color: var(--ink); }
+.tm-hash span code { font-size: 12px; background: #fff; padding: 1px 5px; border-radius: 4px; }

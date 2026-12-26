@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 export async function GET() {
   const file = await findLatestSetup();
   return NextResponse.json(
-    { ok: true, data: file ? publicSetupInfo(file) : { available: false } },
+    { ok: true, data: file ? await publicSetupInfo(file) : { available: false } },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }
