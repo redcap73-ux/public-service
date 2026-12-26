@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import CustomerFooter from "./CustomerFooter";
 import "./talkmanager-customer.css";
 
 export const metadata: Metadata = {
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function TalkManagerCustomerLayout({ children }: { children: ReactNode }) {
-  return <div className="tm-c">{children}</div>;
+  return (
+    <div className="tm-c">
+      {children}
+      <CustomerFooter />
+    </div>
+  );
 }

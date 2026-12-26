@@ -7,6 +7,8 @@ import CustomerSplit from "../CustomerSplit";
 import { continueEnrollment, routeAfterAuth } from "../continue-enroll";
 import { captureEnrollCode } from "../enroll-session";
 import { TalkManagerApiError, tmPost } from "../api";
+import LegalBody from "../LegalBody";
+import { COMPANY, PRIVACY_CONSENT_ROWS, TERMS } from "../legal";
 
 export default function JoinPage() {
   const router = useRouter();
@@ -17,6 +19,8 @@ export default function JoinPage() {
   const [companyName, setCompanyName] = useState("");
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
+  const [openBox, setOpenBox] = useState<"terms" | "privacy" | null>(null);
+  const toggleBox = (box: "terms" | "privacy") => setOpenBox((current) => (current === box ? null : box));
   const [otp, setOtp] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -133,7 +137,7 @@ export default function JoinPage() {
           <label className="tm-f"><span>휴대전화</span><input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" required /></label>
           <label className="tm-f"><span>소속회사명 (선택)</span><input value={companyName} onChange={(e) => setCompanyName(e.target.value)} autoComplete="organization" /></label>
           <div className="tm-terms">
-            <label className="tm-ck">
+            <label className="tm-ck tm-ck-all">
               <input
                 type="checkbox"
                 checked={terms && privacy}
@@ -142,10 +146,55 @@ export default function JoinPage() {
                   setPrivacy(e.target.checked);
                 }}
               />
-              <span><b>전체 동의</b></span>
+              <span>
+                <b>전체 동의</b>
+                <small>아래 필수 항목에 모두 동의합니다. 각 항목의 &lsquo;보기&rsquo;에서 내용을 확인할 수 있습니다.</small>
+              </span>
             </label>
-            <label className="tm-ck"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>이용약관에 동의합니다. (필수) 약관 전문은 확정 전이며, 현재 서버가 인정하는 동의 버전으로 기록됩니다.</span></label>
-            <label className="tm-ck"><input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} /><span>개인정보 수집 및 이용에 동의합니다. (필수) 처리방침 전문은 확정 전입니다.</span></label>
+            <div className="tm-ck-row">
+              <label className="tm-ck">
+                <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+                <span><em className="tm-req">[필수]</em> 톡매니저 소프트웨어 이용약관 동의</span>
+              </label>
+              <button className="link tm-view" type="button" aria-expanded={openBox === "terms"} aria-controls="tm-box-terms" onClick={() => toggleBox("terms")}>
+                {openBox === "terms" ? "닫기" : "보기"}
+              </button>
+            </div>
+            {openBox === "terms" ? (
+              <div className="tm-box tm-box-scroll" id="tm-box-terms" role="region" aria-label="이용약관 전문">
+                <p className="tm-box-title">{TERMS.title}</p>
+                <p className="tm-note">버전 {TERMS.version} · 시행일 {TERMS.effectiveDate} · {COMPANY.name} · <Link href="/talkmanager/terms" target="_blank">새 창에서 보기</Link></p>
+                <LegalBody doc={TERMS} headingLevel={3} />
+              </div>
+            ) : null}
+            <div className="tm-ck-row">
+              <label className="tm-ck">
+                <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
+                <span><em className="tm-req">[필수]</em> 개인정보 수집·이용 동의</span>
+              </label>
+              <button className="link tm-view" type="button" aria-expanded={openBox === "privacy"} aria-controls="tm-box-privacy" onClick={() => toggleBox("privacy")}>
+                {openBox === "privacy" ? "닫기" : "보기"}
+              </button>
+            </div>
+            {openBox === "privacy" ? (
+              <div className="tm-box" id="tm-box-privacy" role="region" aria-label="개인정보 수집·이용 안내">
+                <p className="tm-box-title">개인정보 수집·이용 안내</p>
+                <div className="tm-legal-table">
+                  <table>
+                    <tbody>
+                      {PRIVACY_CONSENT_ROWS.map(([head, body]) => (
+                        <tr key={head}><th scope="row">{head}</th><td>{body}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="tm-note">
+                  발송 대상자 명단, 메시지 내용, 첨부파일은 이용자 PC에서만 처리되며 회사 서버로 수집하지 않습니다. 메일 발송을 위한 국외 이전(Google LLC, 미국)과 처리 위탁 등 자세한 내용은{" "}
+                  <Link href="/talkmanager/privacy" target="_blank"><b>개인정보 처리방침</b></Link>을 확인해 주세요.
+                </p>
+              </div>
+            ) : null}
+            <p className="tm-note tm-terms-foot">동의한 약관 버전과 동의 시각은 서버에 기록됩니다.</p>
           </div>
           <button className="go tm-wide" disabled={busy || !terms || !privacy} type="submit">이메일 인증번호 받기</button>
           <p><Link href="/talkmanager/login">이미 등록했다면 이메일로 인증</Link></p>
