@@ -254,3 +254,32 @@
   .tm-box { margin-left: 0; }
   .tm-legal-table tbody th { width: auto; }
 }
+
+/* 등록 화면: 이미 등록한 분을 위한 안내 카드와 '처음이라면' 구분선 */
+.tm-already { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; margin: 0 0 22px; border: 1px solid var(--line); border-left: 4px solid var(--rose); border-radius: 0 12px 12px 0; background: #fff; }
+.tm-already-text { display: grid; gap: 2px; }
+.tm-already-text strong { color: var(--ink); font-size: 16px; }
+.tm-already-text span { color: var(--mute); font-size: 14px; line-height: 1.5; }
+.tm-c a.tm-already-go { flex: none; min-height: 42px; padding: 8px 16px; border: 1px solid var(--rose); border-radius: 10px; color: var(--deep); background: var(--soft); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.tm-already-go span { margin-left: 6px; }
+.tm-c a.tm-already-go:hover { background: var(--rose); color: #fff; }
+.tm-c a.tm-already-go:focus-visible { outline: 3px solid rgba(176, 87, 79, 0.35); outline-offset: 2px; }
+.tm-or { display: flex; align-items: center; gap: 12px; margin: 0 0 26px; color: var(--mute); font-size: 13px; }
+.tm-or::before, .tm-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+@media (max-width: 560px) {
+  .tm-already { flex-direction: column; align-items: stretch; }
+  .tm-c a.tm-already-go { justify-content: center; }
+}
+
+/* 소개 화면: '사용자 등록' 아래의 이미 등록한 분용 보조 버튼 */
+.tm-alt { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; margin: 14px 0 0; color: var(--mute); font-size: 15px; }
+.tm-c a.tm-alt-go { min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--rose); border-radius: 10px; color: var(--deep); background: #fff; font-weight: 700; text-decoration: none; }
+.tm-c a.tm-alt-go span { margin-left: 6px; }
+.tm-c a.tm-alt-go:hover { background: var(--soft); }
+.tm-c a.tm-alt-go:focus-visible { outline: 3px solid rgba(176, 87, 79, 0.35); outline-offset: 2px; }
+
+/* 등록 화면: 이메일 칸 아래 '이미 등록한 이메일이라면' 안내 */
+.tm-f.tm-f-email { margin-bottom: 6px; }
+.tm-email-hint { margin: 0 0 18px; color: var(--mute); font-size: 14px; line-height: 1.5; }
+.tm-c .tm-form .tm-email-hint a { min-height: 0; display: inline; font-weight: 700; color: var(--deep); text-underline-offset: 3px; }
+.tm-already.tm-already-foot { margin: 28px 0 0; }

@@ -2,13 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CustomerSplit from "../CustomerSplit";
 import { continueEnrollment, routeAfterAuth } from "../continue-enroll";
 import { captureEnrollCode } from "../enroll-session";
 import { TalkManagerApiError, tmPost } from "../api";
 import LegalBody from "../LegalBody";
 import { COMPANY, PRIVACY_CONSENT_ROWS, TERMS } from "../legal";
+import { EXISTING_CUSTOMER_KEY, LOGIN_EMAIL_KEY } from "../login-email";
+
+const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+function normalizeEmail(value: string) {
+  return value.trim().toLowerCase();
+}
 
 export default function JoinPage() {
   const router = useRouter();
@@ -29,6 +35,10 @@ export default function JoinPage() {
   const [doneMessage, setDoneMessage] = useState("등록과 이메일 인증이 완료되었습니다.");
   const [busy, setBusy] = useState(false);
   const [enrollCode, setEnrollCode] = useState("");
+  const [existingEmail, setExistingEmail] = useState("");
+  const currentEmail = useRef("");
+  const emailCheck = useRef<{ email: string; promise: Promise<boolean | null> } | null>(null);
+  const isExisting = Boolean(existingEmail) && existingEmail === normalizeEmail(email);
 
   useEffect(() => {
     setEnrollCode(captureEnrollCode());
@@ -40,10 +50,44 @@ export default function JoinPage() {
     return () => window.clearTimeout(timer);
   }, [resendAfter]);
 
+  // 인증 화면에서 이메일을 다시 입력하지 않게, 이 탭 안에서만 잠시 넘겨 줍니다 (주소창에는 남기지 않음).
+  function rememberLoginEmail() {
+    try {
+      if (email.trim()) window.sessionStorage.setItem(LOGIN_EMAIL_KEY, email.trim());
+      if (isExisting) window.sessionStorage.setItem(EXISTING_CUSTOMER_KEY, normalizeEmail(email));
+      else window.sessionStorage.removeItem(EXISTING_CUSTOMER_KEY);
+    } catch {
+      /* 저장소를 쓸 수 없으면 그냥 이동 */
+    }
+  }
+
+  function checkEmail(value: string): Promise<boolean | null> {
+    const normalized = normalizeEmail(value);
+    if (!EMAIL_PATTERN.test(normalized) || normalized.length > 320) return Promise.resolve(null);
+    if (emailCheck.current?.email === normalized) return emailCheck.current.promise;
+    const promise = tmPost<{ exists?: boolean }>("/api/talkmanager/register/check-email", { email: normalized })
+      .then((data) => {
+        const exists = data.exists === true;
+        if (currentEmail.current === normalized) setExistingEmail(exists ? normalized : "");
+        return exists;
+      })
+      .catch(() => {
+        // 확인하지 못해도 기존 등록 절차는 계속할 수 있습니다.
+        if (emailCheck.current?.promise === promise) emailCheck.current = null;
+        return null;
+      });
+    emailCheck.current = { email: normalized, promise };
+    return promise;
+  }
+
   async function requestOtp() {
     setBusy(true);
     setError("");
     try {
+      if (step === "form" && (await checkEmail(email))) {
+        setExistingEmail(normalizeEmail(email));
+        return;
+      }
       const data = await tmPost<{ sessionId: string; expiresAt: string; resendAfterSeconds: number }>(
         "/api/talkmanager/auth/otp/request",
         {
@@ -93,7 +137,7 @@ export default function JoinPage() {
           : { next: "/talkmanager/plans" as const, message: "등록이 완료되었습니다. 이용권을 선택해 주세요." };
       setDoneMessage(
         registered.existingUser
-          ? `기존 사용자로 확인되었습니다. ${result.message}`
+          ? `이미 등록된 이메일이라 기존 정보로 인증했어요. ${result.message}`
           : enrollCode
             ? result.message
             : "등록이 완료되었습니다. 이용권을 선택해 주세요.",
@@ -132,8 +176,46 @@ export default function JoinPage() {
             void requestOtp();
           }}
         >
+          <label className="tm-f tm-f-email">
+            <span>이메일</span>
+            <input
+              value={email}
+              onChange={(e) => {
+                const value = e.target.value;
+                setEmail(value);
+                currentEmail.current = normalizeEmail(value);
+                if (existingEmail && existingEmail !== currentEmail.current) setExistingEmail("");
+                if (emailCheck.current && emailCheck.current.email !== currentEmail.current) {
+                  // 다른 이메일로 바꾼 뒤 돌아오면 다시 확인합니다.
+                  emailCheck.current = null;
+                }
+              }}
+              onBlur={(e) => void checkEmail(e.currentTarget.value)}
+              type="email"
+              autoComplete="email"
+              aria-describedby="tm-email-hint"
+              required
+            />
+          </label>
+          <div aria-live="polite">
+            {isExisting ? (
+              <div className="tm-already tm-existing-email" id="tm-email-hint" role="status">
+                <div className="tm-already-text">
+                  <strong>이미 등록된 기존 고객입니다.</strong>
+                  <span>새로 등록하지 않아도 이메일 인증으로 기존 계정과 이용권을 이어서 사용할 수 있습니다.</span>
+                </div>
+                <Link className="tm-already-go" href="/talkmanager/login" onClick={rememberLoginEmail}>
+                  이메일로 인증하기 <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            ) : (
+              <p className="tm-email-hint" id="tm-email-hint">
+                이미 등록한 이메일이라면 새로 등록하지 않아도 돼요.{" "}
+                <Link href="/talkmanager/login" onClick={rememberLoginEmail}>이메일로 인증하기 →</Link>
+              </p>
+            )}
+          </div>
           <label className="tm-f"><span>이름</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
-          <label className="tm-f"><span>이메일</span><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
           <label className="tm-f"><span>휴대전화</span><input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" required /></label>
           <label className="tm-f"><span>소속회사명 (선택)</span><input value={companyName} onChange={(e) => setCompanyName(e.target.value)} autoComplete="organization" /></label>
           <div className="tm-terms">
@@ -196,9 +278,25 @@ export default function JoinPage() {
             ) : null}
             <p className="tm-note tm-terms-foot">동의한 약관 버전과 동의 시각은 서버에 기록됩니다.</p>
           </div>
-          <button className="go tm-wide" disabled={busy || !terms || !privacy} type="submit">이메일 인증번호 받기</button>
-          <p><Link href="/talkmanager/login">이미 등록했다면 이메일로 인증</Link></p>
+          {isExisting ? (
+            <Link className="go tm-wide tm-existing-submit" href="/talkmanager/login" onClick={rememberLoginEmail}>
+              기존 고객 이메일 인증으로 계속하기
+            </Link>
+          ) : (
+            <button className="go tm-wide" disabled={busy || !terms || !privacy} type="submit">이메일 인증번호 받기</button>
+          )}
         </form>
+      ) : null}
+      {step === "form" ? (
+        <>
+          <div className="tm-already tm-already-foot">
+            <div className="tm-already-text">
+              <strong>이미 등록하셨나요?</strong>
+              <span>등록한 이메일로 인증번호를 받아 바로 이어서 쓸 수 있어요.</span>
+            </div>
+            <Link className="tm-already-go" href="/talkmanager/login" onClick={rememberLoginEmail}>이메일로 인증하기 <span aria-hidden="true">→</span></Link>
+          </div>
+        </>
       ) : null}
       {step === "otp" ? (
         <form

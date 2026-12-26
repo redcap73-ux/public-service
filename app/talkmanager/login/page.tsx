@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import CustomerSplit from "../CustomerSplit";
-import { continueEnrollment } from "../continue-enroll";
+import { continueEnrollment, routeAfterAuth } from "../continue-enroll";
 import { captureEnrollCode } from "../enroll-session";
+import { EXISTING_CUSTOMER_KEY, LOGIN_EMAIL_KEY } from "../login-email";
 import { TalkManagerApiError, tmPost } from "../api";
 
 export default function LoginPage() {
@@ -20,11 +21,25 @@ export default function LoginPage() {
   const [doneMessage, setDoneMessage] = useState("인증되었습니다.");
   const [busy, setBusy] = useState(false);
   const [enrollCode, setEnrollCode] = useState("");
+  const [existingEmail, setExistingEmail] = useState("");
+  const isExisting = Boolean(existingEmail) && existingEmail === email.trim().toLowerCase();
 
   useEffect(() => {
     const code = captureEnrollCode();
     setEnrollCode(code);
     if (code) setPurpose("restore");
+    try {
+      const saved = window.sessionStorage.getItem(LOGIN_EMAIL_KEY);
+      const existing = window.sessionStorage.getItem(EXISTING_CUSTOMER_KEY);
+      if (saved) {
+        setEmail(saved);
+        window.sessionStorage.removeItem(LOGIN_EMAIL_KEY);
+        if (existing && existing === saved.trim().toLowerCase()) setExistingEmail(existing);
+      }
+      window.sessionStorage.removeItem(EXISTING_CUSTOMER_KEY);
+    } catch {
+      /* 저장소를 쓸 수 없으면 빈 칸으로 시작 */
+    }
   }, []);
 
   async function requestOtp() {
@@ -52,6 +67,13 @@ export default function LoginPage() {
       if (enrollCode) {
         const result = await continueEnrollment(enrollCode);
         setDoneMessage(result.message);
+        setDone(true);
+        router.push(result.next);
+        return;
+      }
+      if (isExisting) {
+        const result = await routeAfterAuth();
+        setDoneMessage(`기존 고객으로 인증되었습니다. ${result.message}`);
         setDone(true);
         router.push(result.next);
         return;
@@ -97,6 +119,14 @@ export default function LoginPage() {
               <button type="button" aria-pressed={purpose === "restore"} disabled={Boolean(sessionId)} onClick={() => setPurpose("restore")}>이용권 복구</button>
             </div>
           )}
+          {isExisting ? (
+            <div className="tm-already" role="status">
+              <div className="tm-already-text">
+                <strong>이미 등록된 기존 고객입니다.</strong>
+                <span>{sessionId ? "이메일로 받은 인증번호를 입력하면 기존 계정으로 이어서 진행합니다." : "인증번호를 받아 이메일 인증을 진행하면 기존 이용권을 이어서 사용할 수 있습니다."}</span>
+              </div>
+            </div>
+          ) : null}
           <label className="tm-f"><span>이메일</span><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
           {sessionId ? (
             <>

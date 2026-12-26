@@ -4,6 +4,7 @@ const ALLOWED_PATHS = new Set([
   '/api/internal/talkmanager/auth/otp/request',
   '/api/internal/talkmanager/auth/otp/verify',
   '/api/internal/talkmanager/register',
+  '/api/internal/talkmanager/register/check-email',
   '/api/internal/talkmanager/auth/session',
   '/api/internal/talkmanager/auth/logout',
   '/api/internal/talkmanager/enroll/start',

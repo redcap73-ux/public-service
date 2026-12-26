@@ -34,7 +34,10 @@ export default function TalkManagerHomePage() {
             </dl>
           </div>
           <p><Link className="go tm-wide" href="/talkmanager/join" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "#fff" }}>사용자 등록</Link></p>
-          <p><Link href="/talkmanager/login">이미 등록했다면 이메일로 인증</Link></p>
+          <p className="tm-alt">
+            <span>이미 등록하셨나요?</span>
+            <Link className="tm-alt-go" href="/talkmanager/login">이메일로 인증하기 <span aria-hidden="true">→</span></Link>
+          </p>
         </section>
       </main>
     </>
