@@ -25,6 +25,19 @@ import {
   type PlanCatalogView,
 } from "@/lib/talkmanager-customer-view";
 
+const Gift = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="8" width="18" height="4" rx="1" />
+    <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+  </svg>
+);
+
+const ArrowRight = ({ size = 16 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
 type Catalog = PlanCatalogView;
 
 async function readPcState(): Promise<PcState> {
@@ -154,14 +167,20 @@ export default function PlansPage() {
       {loading ? <p>이용권 가격을 불러오는 중입니다.</p> : null}
       {catalog ? (
         <>
-          <div className="tm-trialbox">
-            <div>
+          <div className={`tm-trialbox${catalog.trialEnabled ? " on" : ""}`}>
+            {catalog.trialEnabled ? <span className="tm-trialico" aria-hidden="true"><Gift size={20} /></span> : null}
+            <div className="tm-trialtext">
               <b>{catalog.trialEnabled ? `무료 체험 ${catalog.trialDays}일` : "무료 체험"}</b>
               <span className="tm-note" style={{ margin: 0 }}>
                 {catalog.trialEnabled ? "유료 이용권과 같은 기능, 카드 등록 없음" : "현재 무료 체험은 제공되지 않습니다."}
               </span>
             </div>
-            {catalog.trialEnabled && !needsPc && pc !== "checking" ? <Link href="/talkmanager/trial">체험 시작</Link> : null}
+            {catalog.trialEnabled && !needsPc && pc !== "checking" ? (
+              <Link className="go tm-trialgo" href="/talkmanager/trial">
+                무료 체험 시작
+                <ArrowRight size={16} />
+              </Link>
+            ) : null}
           </div>
           <div className="tm-plans">
             {salePlans.map((plan) => (
