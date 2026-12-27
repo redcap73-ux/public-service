@@ -283,3 +283,10 @@
 .tm-email-hint { margin: 0 0 18px; color: var(--mute); font-size: 14px; line-height: 1.5; }
 .tm-c .tm-form .tm-email-hint a { min-height: 0; display: inline; font-weight: 700; color: var(--deep); text-underline-offset: 3px; }
 .tm-already.tm-already-foot { margin: 28px 0 0; }
+/* 이용권 화면: 온라인 결제 준비 중 안내 */
+.tm-paynote { margin: 0 0 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.tm-paynote strong { display: block; color: var(--deep); font-size: 16px; margin-bottom: 4px; }
+.tm-paynote p { margin: 0 0 8px; color: var(--ink); font-size: 14.5px; line-height: 1.55; }
+.tm-paynote ul { margin: 0; padding-left: 18px; color: var(--ink); font-size: 14.5px; line-height: 1.6; }
+.tm-paynote li { padding: 3px 0; }
+.tm-c .tm-paynote a { display: inline; min-height: 0; color: var(--deep); font-weight: 700; }

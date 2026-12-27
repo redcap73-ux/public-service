@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import CustomerSplit from "../CustomerSplit";
 import { continueEnrollment, routeAfterAuth } from "../continue-enroll";
 import { captureEnrollCode } from "../enroll-session";
-import { EXISTING_CUSTOMER_KEY, LOGIN_EMAIL_KEY } from "../login-email";
+import { EXISTING_CUSTOMER_KEY, LOGIN_EMAIL_KEY, RETURN_TO_PLANS_KEY } from "../login-email";
 import { TalkManagerApiError, tmPost } from "../api";
 
 export default function LoginPage() {
@@ -23,6 +23,8 @@ export default function LoginPage() {
   const [enrollCode, setEnrollCode] = useState("");
   const [existingEmail, setExistingEmail] = useState("");
   const isExisting = Boolean(existingEmail) && existingEmail === email.trim().toLowerCase();
+  // 이용권 화면에서 왔으면 인증 뒤 이용권 화면으로 돌려보냅니다(PC 연결 중인 경우는 제외).
+  const [returnToPlans, setReturnToPlans] = useState(false);
 
   useEffect(() => {
     const code = captureEnrollCode();
@@ -37,6 +39,10 @@ export default function LoginPage() {
         if (existing && existing === saved.trim().toLowerCase()) setExistingEmail(existing);
       }
       window.sessionStorage.removeItem(EXISTING_CUSTOMER_KEY);
+      if (window.sessionStorage.getItem(RETURN_TO_PLANS_KEY)) {
+        setReturnToPlans(true);
+        window.sessionStorage.removeItem(RETURN_TO_PLANS_KEY);
+      }
     } catch {
       /* 저장소를 쓸 수 없으면 빈 칸으로 시작 */
     }
@@ -69,6 +75,12 @@ export default function LoginPage() {
         setDoneMessage(result.message);
         setDone(true);
         router.push(result.next);
+        return;
+      }
+      if (returnToPlans) {
+        setDoneMessage("인증되었습니다. 이용권 화면으로 돌아갑니다.");
+        setDone(true);
+        router.push("/talkmanager/plans");
         return;
       }
       if (isExisting) {
