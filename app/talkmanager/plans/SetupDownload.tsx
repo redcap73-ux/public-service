@@ -47,6 +47,14 @@ const RUN_STEPS = (
   </ol>
 );
 
+/** 저장 위치는 브라우저가 정하므로 사이트에서 바꿀 수 없다. 보통 위치와 확인 방법만 알려 준다. */
+const SAVE_TIP = (
+  <p className="tm-setup-save">
+    설치 파일은 보통 <b>&apos;다운로드&apos; 폴더</b>(C:\Users\사용자 이름\Downloads)에 저장됩니다. 실제 저장 위치는 브라우저 오른쪽 위
+    다운로드 표시를 눌러 파일 옆 <b>&apos;폴더 열기&apos;</b>로 확인할 수 있습니다. 백신이 막으면 그 폴더를 검사 예외에 넣어 주세요.
+  </p>
+);
+
 /**
  * 설치 파일 카드.
  * - full: PC 등록 전. 설치 → 프로그램 실행 → 인증 순서를 안내한다.
@@ -89,6 +97,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
             다시 설치하거나 PC를 바꿀 때 받으세요.
           </p>
           <HashLine sha256={info.sha256} fileName={info.fileName} />
+          {SAVE_TIP}
         </div>
         <a className="go" href={info.downloadUrl} download>
           <ArrowDown />
@@ -144,6 +153,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
       {got ? (
         <p className="tm-ok" role="status">✓ 내려받기를 시작했습니다. 설치한 뒤 톡비서를 실행해 주세요.</p>
       ) : null}
+      {SAVE_TIP}
       {RUN_STEPS}
     </div>
   );
