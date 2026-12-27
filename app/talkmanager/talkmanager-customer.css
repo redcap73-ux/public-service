@@ -319,3 +319,23 @@
 .tm-trialico { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; background: var(--rose); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .tm-c a.go.tm-trialgo { gap: 6px; white-space: nowrap; flex: 0 0 auto; }
 @media (max-width: 420px) { .tm-trialbox.on { flex-wrap: wrap; } .tm-trialico { display: none; } }
+.tm-bill { background: var(--soft); border-radius: 14px; padding: 18px 20px; margin: 22px 0 14px; }
+.tm-bill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }
+.tm-bill-head b { font-size: 18px; }
+.tm-bill-mode { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #efe7e5; color: #5a4a48; }
+.tm-bill-mode.auto { background: var(--rose); color: #fff; }
+.tm-c .tm-bill dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.tm-c .tm-bill dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.tm-bill dt { color: var(--mute); }
+.tm-c .tm-bill dd { margin: 0; font-weight: 700; }
+.tm-bill p { margin: 10px 0 0; font-size: 14px; color: var(--mute); line-height: 1.55; }
+.tm-c .tm-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.6; cursor: pointer; margin: 4px 0 6px; }
+.tm-c .tm-agree input { width: 20px; height: 20px; min-height: 0; margin: 3px 0 0; flex: 0 0 auto; accent-color: var(--rose); }
+.tm-bill-foot { font-size: 13px; margin: 10px 0 0; }
+.tm-setup-bottom { margin-top: 36px; }
+.tm-modal-back { position: fixed; inset: 0; z-index: 50; background: rgba(42, 32, 32, 0.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.tm-modal { width: min(440px, 100%); background: #fff; border-radius: 16px; padding: 24px 24px 20px; box-shadow: 0 12px 40px #0003; }
+.tm-modal h3 { margin: 0 0 8px; font-size: 19px; color: var(--deep); }
+.tm-modal p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
+.tm-modal ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.7; }
+.tm-c .tm-modal a { display: inline; min-height: 0; color: var(--deep); font-weight: 700; }

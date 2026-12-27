@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import CustomerSplit from "../CustomerSplit";
 import SetupDownload from "./SetupDownload";
 import { needsPcSetup, openedFromApp, pcStateFromFailure, planStep, showSetupCard, type PcState } from "./pc-state";
 import { RETURN_TO_PLANS_KEY } from "../login-email";
 import { COMPANY } from "../legal";
 import { PAYMENT_NOT_READY, parsePaymentState, type PaymentState } from "./payment-state";
+import { billingSummary, isAutoRenew, planCardNote } from "./billing-view";
 
 /** 인증을 마치면 이용권 화면으로 돌아오도록 남깁니다. */
 function rememberReturnToPlans() {
@@ -39,6 +41,63 @@ const ArrowRight = ({ size = 16 }: { size?: number }) => (
 );
 
 type Catalog = PlanCatalogView;
+
+type BillingBlockProps = {
+  plan: Catalog["plans"][number];
+  agree: boolean;
+  agreeErr: boolean;
+  locked: boolean;
+  lockText: string;
+  onAgree: (next: boolean) => void;
+  onPay: () => void;
+};
+
+/** 고른 이용권의 결제 요약, 자동 결제 동의, 결제 버튼 */
+function BillingBlock({ plan, agree, agreeErr, locked, lockText, onAgree, onPay }: BillingBlockProps) {
+  const [today, setToday] = useState<Date | null>(null);
+  // 서버 렌더와 첫 화면이 같도록 날짜는 브라우저에서 정합니다.
+  useEffect(() => setToday(new Date()), []);
+  const sum = billingSummary(plan, today ?? new Date(2000, 0, 1));
+  return (
+    <>
+      <div className="tm-bill">
+        <div className="tm-bill-head">
+          <b>{plan.months}개월 이용권</b>
+          <span className={sum.auto ? "tm-bill-mode auto" : "tm-bill-mode"}>{sum.mode}</span>
+        </div>
+        <dl>
+          {sum.rows.map((row) => (
+            <div key={row.label}>
+              <dt>{row.label}</dt>
+              <dd>{today ? row.value : "…"}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>{sum.note}</p>
+      </div>
+      {sum.auto ? (
+        <label className="tm-agree">
+          <input type="checkbox" checked={agree} onChange={(event) => onAgree(event.target.checked)} />
+          <span>
+            <b>(필수)</b> 매월 같은 날 등록한 카드로 {won(plan.salePrice)}이 자동 결제되는 것에 동의합니다. 결제 3일 전에 메일로 알려
+            드리고, 내 이용권에서 언제든지 해지할 수 있습니다.
+          </span>
+        </label>
+      ) : null}
+      {agreeErr ? <p className="tm-err" role="alert">자동 결제 동의에 체크해 주세요.</p> : null}
+      {locked ? (
+        <button type="button" className="tm-wide" disabled>
+          {lockText}
+        </button>
+      ) : (
+        <button type="button" className="go tm-wide" onClick={onPay}>
+          {sum.cta}
+        </button>
+      )}
+      <p className="tm-note tm-bill-foot">카드 번호는 결제사 창에만 입력하고 톡비서 서버에는 저장하지 않아요.</p>
+    </>
+  );
+}
 
 async function readPcState(): Promise<PcState> {
   try {
@@ -84,7 +143,20 @@ export default function PlansPage() {
       .then((data) => setPayment(parsePaymentState(data)))
       .catch(() => setPayment(PAYMENT_NOT_READY));
   }, []);
-  const payReady = payment?.ready === true;
+  // 결제 버튼은 아직 결제를 받지 않고 '준비 중' 안내 창만 띄운다.
+  const [agree, setAgree] = useState(false);
+  const [agreeErr, setAgreeErr] = useState(false);
+  const [notReady, setNotReady] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!notReady) return;
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNotReady(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [notReady]);
 
   useEffect(() => {
     tmGet<unknown>("/api/talkmanager/plans")
@@ -155,7 +227,6 @@ export default function PlansPage() {
         </>
       ) : (
         <>
-          {pc === "active" ? <SetupDownload mode="owned" /> : null}
           <h2>기간을 고르세요</h2>
         </>
       )}
@@ -189,62 +260,76 @@ export default function PlansPage() {
                 type="button"
                 className="tm-plancard"
                 aria-pressed={selected?.planCode === plan.planCode}
-                onClick={() => setPicked(plan.planCode)}
+                onClick={() => {
+                  setPicked(plan.planCode);
+                  setAgreeErr(false);
+                }}
               >
-                <span className={plan.discountRate > 0 ? "tm-tag solid" : "tm-tag"}>
-                  {plan.discountRate > 0 ? `${plan.discountRate}% 할인` : "기본"}
+                <span className={isAutoRenew(plan) ? "tm-tag solid" : "tm-tag"}>
+                  {isAutoRenew(plan) ? "매월 자동 결제" : plan.discountRate > 0 ? `${plan.discountRate}% 할인` : "기본"}
                 </span>
                 <span className="m">{plan.months}개월</span>
                 <span className="p">{won(plan.salePrice)}</span>
                 {plan.discountRate > 0 ? <s>{won(plan.listPrice)}</s> : <s style={{ visibility: "hidden" }}>-</s>}
-                <small>월 {won(plan.monthlyEquivalent)}</small>
+                <small>{planCardNote(plan)}</small>
               </button>
             ))}
           </div>
           {selected ? (
-            <>
-              <div className="tm-terms">
-                <dl>
-                  <dt>선택</dt><dd>{selected.months}개월 이용권</dd>
-                  <dt>정상가격</dt><dd>{won(selected.listPrice)}</dd>
-                  <dt>할인율</dt><dd>{selected.discountRate}%</dd>
-                  <dt>결제금액</dt><dd><b>{won(selected.salePrice)}</b></dd>
-                  <dt>결제 주기</dt><dd>{selected.months}개월</dd>
-                </dl>
-              </div>
-              {payment && !payReady ? (
-                <div className="tm-paynote" role="note">
-                  <strong>온라인 결제는 준비 중이에요</strong>
-                  <p>
-                    지금은 이 화면에서 결제할 수 없어요. 원하는 기간을 정하셨다면 아래로 알려 주세요. 확인 후 이용권을 바로 열어 드려요.
-                  </p>
-                  <ul>
-                    <li>전화 <a href={`tel:${COMPANY.phone.replace(/-/g, "")}`}>{COMPANY.phone}</a></li>
-                    <li>이메일 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
-                    <li>톡비서 하단의 <b>오류 신고 및 문의사항</b></li>
-                  </ul>
-                </div>
-              ) : null}
-              {!payReady ? (
-                <button type="button" className="tm-wide" disabled>
-                  {payment ? "온라인 결제 준비 중" : "결제 가능 여부 확인 중"}
-                </button>
-              ) : needsPc || pc === "checking" ? (
-                <button type="button" className="tm-wide" disabled>
-                  {needsPc ? "PC 등록 후 선택할 수 있습니다" : "PC 등록 상태 확인 중"}
-                </button>
-              ) : (
-                <Link className="go tm-wide" href={`/talkmanager/checkout?plan=${selected.planCode}`}>
-                  {selected.months}개월 이용권 선택 · {won(selected.salePrice)}
-                </Link>
-              )}
-            </>
+            <BillingBlock
+              plan={selected}
+              agree={agree}
+              agreeErr={agreeErr}
+              locked={needsPc || pc === "checking"}
+              lockText={needsPc ? "PC 등록 후 선택할 수 있습니다" : "PC 등록 상태 확인 중"}
+              onAgree={(next) => {
+                setAgree(next);
+                if (next) setAgreeErr(false);
+              }}
+              onPay={() => {
+                if (isAutoRenew(selected) && !agree) {
+                  setAgreeErr(true);
+                  return;
+                }
+                setNotReady(true);
+              }}
+            />
           ) : (
             <p className="tm-err">현재 판매 중인 이용권이 없습니다.</p>
           )}
         </>
       ) : null}
       {payment?.test ? <p className="tm-note">테스트 결제 환경입니다. 실제 금액은 청구되지 않습니다.</p> : null}
+      {pc === "active" ? (
+        <div className="tm-setup-bottom">
+          <SetupDownload mode="owned" />
+        </div>
+      ) : null}
+      {notReady ? createPortal(
+        <div className="tm-c tm-modal-back" onClick={() => setNotReady(false)}>
+          <div
+            className="tm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tm-notready-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 id="tm-notready-title">온라인 결제는 준비 중이에요</h3>
+            <p>
+              카드 등록과 결제는 곧 열려요. 지금 이용권이 필요하시면 아래로 알려 주세요. 확인 후 이용권을 바로 열어 드려요.
+            </p>
+            <ul>
+              <li>전화 <a href={`tel:${COMPANY.phone.replace(/-/g, "")}`}>{COMPANY.phone}</a></li>
+              <li>이메일 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
+              <li>톡비서 하단의 <b>오류 신고 및 문의사항</b></li>
+            </ul>
+            <button ref={closeRef} type="button" className="go tm-wide" onClick={() => setNotReady(false)}>
+              확인
+            </button>
+          </div>
+        </div>,
+        document.body,
+      ) : null}
     </CustomerSplit>
   );
 }
