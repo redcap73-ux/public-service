@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import CustomerSplit from "../CustomerSplit";
 import SetupDownload from "../plans/SetupDownload";
 import { TalkManagerApiError, tmGet, tmPost, won } from "../api";
+import { deviceRows, formatSeen, inUseDevice, shortDeviceId, type CustomerDevice } from "./devices-view";
 import {
   classifyTalkManagerApiFailure,
   parseCustomerSubscriptionPayload,
@@ -13,7 +14,7 @@ import {
 
 type Profile = { name: string | null; email: string | null; emailVerified: boolean; phoneLast4: string | null; companyName: string | null };
 type Subscription = CustomerSubscriptionView;
-type Devices = { devices: Array<{ displayDeviceId: string; status: string; lastSeenAt: string | null; appVersion: string | null }> };
+type Devices = { devices: CustomerDevice[] };
 type Payments = { payments: Array<{ orderNo: string; amount: number; status: string; paidAt: string | null; testPayment: boolean }> };
 
 function statusLabel(value: string | null | undefined) {
@@ -44,6 +45,10 @@ export default function MePage() {
   const [payments, setPayments] = useState<Payments | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [deviceBusy, setDeviceBusy] = useState("");
+  const [deviceNotice, setDeviceNotice] = useState("");
+  const [deviceError, setDeviceError] = useState("");
+  const [confirmRemove, setConfirmRemove] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -76,6 +81,50 @@ export default function MePage() {
       .finally(() => setLoading(false));
   }, []);
 
+  async function reloadDevicesAndSubscription() {
+    const [nextSub, nextDevices] = await Promise.all([
+      tmGet<unknown>("/api/talkmanager/me/subscription"),
+      tmGet<Devices>("/api/talkmanager/me/devices"),
+    ]);
+    const parsed = parseCustomerSubscriptionPayload(nextSub);
+    if (parsed) setSubscription(parsed);
+    setDevices(nextDevices);
+  }
+
+  async function switchTo(deviceRowId: string, label: string) {
+    if (deviceBusy) return;
+    setDeviceBusy(deviceRowId);
+    setDeviceNotice("");
+    setDeviceError("");
+    setConfirmRemove("");
+    try {
+      await tmPost("/api/talkmanager/me/devices/switch", { deviceRowId });
+      await reloadDevicesAndSubscription();
+      setDeviceNotice(`${label}로 바꿨어요. 다른 PC는 [전송 시작] 때 "다른 PC에서 사용 중"으로 막혀요. 기간은 그대로예요.`);
+    } catch (err) {
+      setDeviceError(err instanceof Error ? err.message : "사용 PC를 바꾸지 못했습니다.");
+    } finally {
+      setDeviceBusy("");
+    }
+  }
+
+  async function removeDevice(deviceRowId: string, label: string) {
+    if (deviceBusy) return;
+    setDeviceBusy(deviceRowId);
+    setDeviceNotice("");
+    setDeviceError("");
+    try {
+      await tmPost("/api/talkmanager/me/devices/remove", { deviceRowId });
+      setConfirmRemove("");
+      await reloadDevicesAndSubscription();
+      setDeviceNotice(`${label}를 목록에서 뺐어요. 그 PC에서 다시 쓰려면 톡비서에서 같은 메일로 인증하면 돼요.`);
+    } catch (err) {
+      setDeviceError(err instanceof Error ? err.message : "PC를 목록에서 빼지 못했습니다.");
+    } finally {
+      setDeviceBusy("");
+    }
+  }
+
   async function logout() {
     await tmPost("/api/talkmanager/auth/logout", {});
     window.location.href = "/talkmanager";
@@ -88,7 +137,11 @@ export default function MePage() {
       ? Math.max(0, Math.min(100, Math.round((current.remainingDays / totalDays) * 100)))
       : null;
   const planLabel = current ? (current.isTrial ? "무료 체험" : current.planCode) : "";
-  const deviceCount = Array.isArray(devices?.devices) ? devices.devices.length : 0;
+  const openStatuses = ["trialing", "active", "past_due", "cancel_scheduled"];
+  const hasOpenSubscription = Boolean(current && openStatuses.includes(current.status));
+  const rows = deviceRows(devices?.devices, hasOpenSubscription);
+  const inUse = inUseDevice(rows);
+  const deviceCount = rows.length;
 
   return (
     <CustomerSplit
@@ -111,7 +164,7 @@ export default function MePage() {
       points={
         current
           ? [
-              `등록 PC ${deviceCount}대`,
+              inUse ? `사용 중인 PC ${shortDeviceId(inUse.displayDeviceId)}` : `등록 PC ${deviceCount}대`,
               current.licenseValidUntil ? `인증서 유효 ${current.licenseValidUntil}까지` : "인증서 유효기간 확인 필요",
             ]
           : undefined
@@ -140,6 +193,7 @@ export default function MePage() {
               <dt>시작일</dt><dd>{current.startsOn}</dd>
               <dt>계약 종료일</dt><dd>{current.endsOn}</dd>
               <dt>남은 기간</dt><dd>{current.remainingDays == null ? "확인 필요" : `${current.remainingDays}일`}</dd>
+              <dt>사용 중인 PC</dt><dd>{inUse ? <span className="tm-ok">{shortDeviceId(inUse.displayDeviceId)}</span> : "없음"}</dd>
               <dt>계약금액</dt><dd>{won(current.contractAmount)}</dd>
               <dt>다음 결제</dt><dd>{current.nextBillingOn || "없음"}</dd>
               <dt>라이선스</dt><dd>{statusLabel(current.licenseStatus) === "-" ? "없음" : statusLabel(current.licenseStatus)}</dd>
@@ -151,16 +205,62 @@ export default function MePage() {
       ) : null}
       {!loading ? <SetupDownload mode="owned" /> : null}
       {devices ? (
-        <div className="tm-card">
-          <h3>등록 PC</h3>
-          {!Array.isArray(devices.devices) || devices.devices.length === 0 ? <p>등록된 PC가 없습니다.</p> : devices.devices.map((device) => (
-            <dl key={device.displayDeviceId}>
-              <dt>PC 인증번호</dt><dd>{device.displayDeviceId}</dd>
-              <dt>상태</dt><dd className={device.status === "active" ? "tm-ok" : undefined}>{statusLabel(device.status)}</dd>
-              <dt>최근 접속</dt><dd>{device.lastSeenAt || "-"}</dd>
-              <dt>프로그램 버전</dt><dd>{device.appVersion || "-"}</dd>
-            </dl>
-          ))}
+        <div className="tm-card tm-pcs">
+          <h3>
+            등록된 PC
+            <span className="tm-pcs-note">이용권은 한 번에 한 PC에서만 작동해요. 자유롭게 바꿀 수 있어요.</span>
+          </h3>
+          {rows.length === 0 ? <p>등록된 PC가 없습니다.</p> : null}
+          <ul className="tm-pclist">
+            {rows.map((device) => {
+              const label = shortDeviceId(device.displayDeviceId);
+              const busy = deviceBusy === device.id;
+              return (
+                <li key={device.id} className={device.inUse ? "on" : undefined}>
+                  <div className="tm-pcinfo">
+                    <b title={device.displayDeviceId}>{label}</b>
+                    <span>마지막 사용 {formatSeen(device.lastSeenAt)} · 프로그램 {device.appVersion || "-"}</span>
+                  </div>
+                  {device.inUse ? <span className="tm-tag tm-inuse">사용 중</span> : null}
+                  {device.canSwitch || device.canRemove ? (
+                    <span className="tm-pcacts">
+                      {device.canSwitch ? (
+                        <button className="tm-pcbtn" type="button" disabled={Boolean(deviceBusy)} onClick={() => void switchTo(device.id, label)}>
+                          {busy ? "바꾸는 중" : "이 PC로 바꾸기"}
+                        </button>
+                      ) : null}
+                      {device.canRemove ? (
+                        confirmRemove === device.id ? (
+                          <span className="tm-pcconfirm">
+                            <button className="tm-pcbtn warn" type="button" disabled={Boolean(deviceBusy)} onClick={() => void removeDevice(device.id, label)}>
+                              {busy ? "빼는 중" : "목록에서 빼기 확인"}
+                            </button>
+                            <button className="link" type="button" disabled={Boolean(deviceBusy)} onClick={() => setConfirmRemove("")}>취소</button>
+                          </span>
+                        ) : (
+                          <button
+                            className="tm-pcbtn quiet"
+                            type="button"
+                            aria-label={`${label} 목록에서 빼기`}
+                            disabled={Boolean(deviceBusy)}
+                            onClick={() => setConfirmRemove(device.id)}
+                          >
+                            목록에서 빼기
+                          </button>
+                        )
+                      ) : null}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          {deviceNotice ? <p className="tm-ok tm-pcmsg" role="status">{deviceNotice}</p> : null}
+          {deviceError ? <p className="tm-err" role="alert">{deviceError}</p> : null}
+          <p className="tm-sub tm-pchelp">
+            새 PC를 쓰려면 새 PC에 톡비서를 깔고 같은 메일로 인증하세요. 톡비서에서 [이 PC에서 사용하기]를 눌러도 돼요.
+            직원 여러 명이 함께 쓰려면 단체 가입을 문의해 주세요.
+          </p>
         </div>
       ) : null}
       {profile ? (

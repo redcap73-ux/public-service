@@ -290,3 +290,23 @@
 .tm-paynote ul { margin: 0; padding-left: 18px; color: var(--ink); font-size: 14.5px; line-height: 1.6; }
 .tm-paynote li { padding: 3px 0; }
 .tm-c .tm-paynote a { display: inline; min-height: 0; color: var(--deep); font-weight: 700; }
+
+/* 내 이용권 · 등록된 PC (이용권은 한 번에 한 PC에서만 작동) */
+.tm-c .tm-pcs h3 { align-items: baseline; }
+.tm-c .tm-pcs-note { font-size: 14px; font-weight: 500; color: var(--mute); }
+.tm-c .tm-pclist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tm-c .tm-pclist li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.tm-c .tm-pclist li:last-child { border-bottom: 0; }
+.tm-c .tm-pclist li.on { background: var(--soft); }
+.tm-c .tm-pcinfo { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tm-c .tm-pcinfo b { font-size: 16px; overflow-wrap: anywhere; }
+.tm-c .tm-pcinfo span { font-size: 14px; color: var(--mute); }
+.tm-c .tm-inuse { background: #E9F5EE; color: var(--ok); }
+.tm-c .tm-pcbtn { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--rose); border-radius: 10px; background: #fff; color: var(--deep); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.tm-c .tm-pcbtn.quiet { border-color: var(--line); color: var(--mute); font-weight: 500; font-size: 14px; }
+.tm-c .tm-pcbtn.warn { border-color: var(--deep); background: var(--deep); color: #fff; }
+.tm-c .tm-pcbtn:disabled { opacity: .55; cursor: default; }
+.tm-c .tm-pcconfirm { display: inline-flex; align-items: center; gap: 8px; }
+.tm-c .tm-pcmsg { margin-top: 12px; line-height: 1.6; }
+.tm-c .tm-pchelp { margin-top: 12px; line-height: 1.6; }
+.tm-c .tm-pcacts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
