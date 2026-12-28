@@ -194,7 +194,7 @@ export default function JoinPage() {
               onBlur={(e) => void checkEmail(e.currentTarget.value)}
               type="email"
               autoComplete="email"
-              aria-describedby="tm-email-hint"
+              aria-describedby={isExisting ? "tm-email-hint" : undefined}
               required
             />
           </label>
@@ -209,12 +209,7 @@ export default function JoinPage() {
                   이메일로 인증하기 <span aria-hidden="true">→</span>
                 </Link>
               </div>
-            ) : (
-              <p className="tm-email-hint" id="tm-email-hint">
-                이미 등록한 이메일이라면 새로 등록하지 않아도 돼요.{" "}
-                <Link href="/talkmanager/login" onClick={rememberLoginEmail}>이메일로 인증하기 →</Link>
-              </p>
-            )}
+            ) : null}
           </div>
           <label className="tm-f"><span>이름</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
           <label className="tm-f"><span>휴대전화</span><input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" required /></label>
