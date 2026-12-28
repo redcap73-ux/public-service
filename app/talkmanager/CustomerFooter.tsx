@@ -8,6 +8,7 @@ export default function CustomerFooter() {
       <nav aria-label="약관과 정책">
         <Link href="/talkmanager/terms">이용약관</Link>
         <Link href="/talkmanager/privacy"><b>개인정보 처리방침</b></Link>
+        <Link href="/talkmanager/refund">환불정책</Link>
       </nav>
       <p>
         <span>{COMPANY.name}</span> · <span>대표 {COMPANY.ceo}</span> · <span>사업자등록번호 {COMPANY.bizNo}</span>
