@@ -7,6 +7,7 @@ import CustomerSplit from "../CustomerSplit";
 import { continueEnrollment, routeAfterAuth } from "../continue-enroll";
 import { captureEnrollCode } from "../enroll-session";
 import { EXISTING_CUSTOMER_KEY, LOGIN_EMAIL_KEY, RETURN_TO_PLANS_KEY } from "../login-email";
+import { formatOtpExpiry } from "../otp-expiry";
 import { TalkManagerApiError, tmPost } from "../api";
 
 export default function LoginPage() {
@@ -143,7 +144,7 @@ export default function LoginPage() {
           {sessionId ? (
             <>
               <label className="tm-f"><span>6자리 인증번호</span><input className="tm-otp" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" /></label>
-              <p className="tm-note">인증번호 유효시간 10분. 만료 시각: {expiresAt}</p>
+              <p className="tm-note">인증번호 유효시간 10분. 만료 시각: {formatOtpExpiry(expiresAt)}</p>
             </>
           ) : null}
           <button className="go tm-wide" disabled={busy} type="submit">{sessionId ? "인증하기" : "인증번호 받기"}</button>
