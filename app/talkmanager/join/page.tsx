@@ -10,6 +10,7 @@ import { TalkManagerApiError, tmPost } from "../api";
 import LegalBody from "../LegalBody";
 import { COMPANY, PRIVACY_CONSENT_ROWS, TERMS } from "../legal";
 import { EXISTING_CUSTOMER_KEY, LOGIN_EMAIL_KEY } from "../login-email";
+import { formatOtpExpiry } from "../otp-expiry";
 
 const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 function normalizeEmail(value: string) {
@@ -193,7 +194,7 @@ export default function JoinPage() {
               onBlur={(e) => void checkEmail(e.currentTarget.value)}
               type="email"
               autoComplete="email"
-              aria-describedby="tm-email-hint"
+              aria-describedby={isExisting ? "tm-email-hint" : undefined}
               required
             />
           </label>
@@ -208,12 +209,7 @@ export default function JoinPage() {
                   이메일로 인증하기 <span aria-hidden="true">→</span>
                 </Link>
               </div>
-            ) : (
-              <p className="tm-email-hint" id="tm-email-hint">
-                이미 등록한 이메일이라면 새로 등록하지 않아도 돼요.{" "}
-                <Link href="/talkmanager/login" onClick={rememberLoginEmail}>이메일로 인증하기 →</Link>
-              </p>
-            )}
+            ) : null}
           </div>
           <label className="tm-f"><span>이름</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
           <label className="tm-f"><span>휴대전화</span><input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" required /></label>
@@ -306,7 +302,7 @@ export default function JoinPage() {
           }}
         >
           <label className="tm-f"><span>6자리 인증번호</span><input className="tm-otp" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" required /></label>
-          <p className="tm-note">인증번호 유효시간은 10분입니다. 만료 시각: {expiresAt || "확인 중"}</p>
+          <p className="tm-note">인증번호 유효시간은 10분입니다. 만료 시각: {formatOtpExpiry(expiresAt)}</p>
           <button className="go tm-wide" disabled={busy || otp.length !== 6} type="submit">인증하고 등록하기</button>
           <button className="link" type="button" disabled={busy || resendAfter > 0} onClick={() => void requestOtp()}>
             {resendAfter > 0 ? `인증번호 다시 받기 (${resendAfter}초)` : "인증번호 다시 받기"}
