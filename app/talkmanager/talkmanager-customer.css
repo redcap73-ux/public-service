@@ -157,8 +157,15 @@
 .tm-plancard .p { font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .tm-plancard s, .tm-plancard small { color: var(--mute); font-size: 14px; }
 .tm-plancard .tm-tag { justify-self: start; font-size: 13px; padding: 2px 10px; }
-.tm-plancard small.tm-plan-keep { margin-top: 6px; color: var(--deep); font-weight: 700; line-height: 1.5; }
+.tm-plans.one { grid-template-columns: minmax(0, 1fr); }
+.tm-c button.tm-plancard.wide { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 18px; align-items: center; }
+.tm-plan-main, .tm-plan-side { display: grid; gap: 4px; align-content: start; }
+.tm-plan-main .tm-tag { justify-self: start; }
+.tm-plan-side { gap: 6px; border-left: 1px solid var(--line); padding-left: 18px; }
+.tm-plancard small.tm-plan-keep { color: var(--deep); font-size: 15px; font-weight: 700; line-height: 1.5; }
 .tm-plancard small.tm-plan-next { line-height: 1.5; }
+.tm-plan-save { margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: var(--rose); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.45; }
+.tm-plan-save span { display: block; font-size: 13px; font-weight: 400; }
 .tm-pay { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); margin: 0; }
 .tm-pay:first-of-type { border-top: 0; }
 .tm-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
@@ -177,7 +184,10 @@
   .tm-offer .tm-steps li { flex-direction: column; gap: 4px; font-size: 12px; text-align: center; }
   .tm-form { padding-block: 24px; }
   .tm-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tm-plans.one { grid-template-columns: minmax(0, 1fr); }
   .tm-c button.tm-plancard { padding: 14px; }
+  .tm-c button.tm-plancard.wide { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tm-plan-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 12px; }
   .tm-plancard .p { font-size: 21px; }
 }
 @media (max-width: 460px) {

@@ -14,6 +14,10 @@ test('마감일 전에는 지금 가격 유지와 새 가격을 함께 알린다
   assert.equal(n.keep, '2027년 3월 31일까지 가입하면 이어서 쓰는 동안 계속 9,900원');
   assert.equal(n.next, '4월 1일부터 새로 가입하면 월 13,200원');
   assert.equal(n.point, '2027년 3월 31일까지 가입하면 계속 월 9,900원');
+  assert.equal(n.keepWhen, '2027년 3월 31일까지 가입하면');
+  assert.equal(n.keepWhat, '이어서 쓰는 동안 계속 9,900원');
+  assert.equal(n.save, '지금 가입하면 매달 3,300원 아껴요');
+  assert.equal(n.saveMore, '1년이면 39,600원 · 4월 가격보다 25% 저렴');
 });
 
 test('같은 해에는 왼쪽 안내 줄에서 연도를 뺀다', () => {

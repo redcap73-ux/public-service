@@ -17,10 +17,16 @@ export const PRICE_CHANGE: PriceChange = { lastDay: "2027-03-31", newPrice: 1320
 export type PriceNotice = {
   /** 카드에 굵게: 마감일까지 가입하면 계속 지금 가격 */
   keep: string;
+  /** keep을 두 줄로 나눈 것: 언제까지 / 무엇이 */
+  keepWhen: string;
+  keepWhat: string;
   /** 카드에 작게: 다음 날부터 새 가격 */
   next: string;
   /** 왼쪽 안내 줄 */
   point: string;
+  /** 절약 상자: 매달 아끼는 금액 / 1년 금액과 새 가격보다 몇 % 싼지 */
+  save: string;
+  saveMore: string;
 };
 
 /** 안내가 없을 때 왼쪽 안내 줄 */
@@ -44,8 +50,16 @@ export function priceNotice(today: Date, current: number | undefined, change: Pr
   const from = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1);
   const sameYear = day.getFullYear() === last.getFullYear();
   const lastText = `${sameYear ? "" : `${last.getFullYear()}년 `}${last.getMonth() + 1}월 ${last.getDate()}일`;
+  const keepWhen = `${last.getFullYear()}년 ${last.getMonth() + 1}월 ${last.getDate()}일까지 가입하면`;
+  const keepWhat = `이어서 쓰는 동안 계속 ${won(current)}`;
+  const diff = change.newPrice - current;
+  const percent = Math.round((diff / change.newPrice) * 100);
   return {
-    keep: `${last.getFullYear()}년 ${last.getMonth() + 1}월 ${last.getDate()}일까지 가입하면 이어서 쓰는 동안 계속 ${won(current)}`,
+    keep: `${keepWhen} ${keepWhat}`,
+    keepWhen,
+    keepWhat,
+    save: `지금 가입하면 매달 ${won(diff)} 아껴요`,
+    saveMore: `1년이면 ${won(diff * 12)} · ${from.getMonth() + 1}월 가격보다 ${percent}% 저렴`,
     next: `${from.getMonth() + 1}월 ${from.getDate()}일부터 새로 가입하면 월 ${won(change.newPrice)}`,
     point: `${lastText}까지 가입하면 계속 월 ${won(current)}`,
   };

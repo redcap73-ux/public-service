@@ -258,33 +258,54 @@ export default function PlansPage() {
               </Link>
             ) : null}
           </div>
-          <div className="tm-plans">
-            {salePlans.map((plan) => (
-              <button
-                key={plan.planCode}
-                type="button"
-                className="tm-plancard"
-                aria-pressed={selected?.planCode === plan.planCode}
-                onClick={() => {
-                  setPicked(plan.planCode);
-                  setAgreeErr(false);
-                }}
-              >
-                <span className={isAutoRenew(plan) ? "tm-tag solid" : "tm-tag"}>
-                  {isAutoRenew(plan) ? "매월 자동 결제" : plan.discountRate > 0 ? `${plan.discountRate}% 할인` : "기본"}
-                </span>
-                <span className="m">{plan.months}개월</span>
-                <span className="p">{won(plan.salePrice)}</span>
-                {plan.discountRate > 0 ? <s>{won(plan.listPrice)}</s> : <s style={{ visibility: "hidden" }}>-</s>}
-                <small>{planCardNote(plan)}</small>
-                {notice && isAutoRenew(plan) ? (
-                  <>
-                    <small className="tm-plan-keep">{notice.keep}</small>
-                    <small className="tm-plan-next">{notice.next}</small>
-                  </>
-                ) : null}
-              </button>
-            ))}
+          <div className={salePlans.length === 1 ? "tm-plans one" : "tm-plans"}>
+            {salePlans.map((plan) => {
+              const main = (
+                <>
+                  <span className={isAutoRenew(plan) ? "tm-tag solid" : "tm-tag"}>
+                    {isAutoRenew(plan) ? "매월 자동 결제" : plan.discountRate > 0 ? `${plan.discountRate}% 할인` : "기본"}
+                  </span>
+                  <span className="m">{plan.months}개월</span>
+                  <span className="p">{won(plan.salePrice)}</span>
+                  {plan.discountRate > 0 ? <s>{won(plan.listPrice)}</s> : <s style={{ visibility: "hidden" }}>-</s>}
+                  <small>{planCardNote(plan)}</small>
+                </>
+              );
+              // 인상 안내가 있는 1개월 칸은 왼쪽에 가격, 오른쪽에 유지 안내와 절약 금액을 둡니다.
+              const side = notice && isAutoRenew(plan) ? notice : null;
+              return (
+                <button
+                  key={plan.planCode}
+                  type="button"
+                  className={side ? "tm-plancard wide" : "tm-plancard"}
+                  aria-pressed={selected?.planCode === plan.planCode}
+                  onClick={() => {
+                    setPicked(plan.planCode);
+                    setAgreeErr(false);
+                  }}
+                >
+                  {side ? (
+                    <>
+                      <span className="tm-plan-main">{main}</span>
+                      <span className="tm-plan-side">
+                        <small className="tm-plan-keep">
+                          {side.keepWhen}
+                          <br />
+                          {side.keepWhat}
+                        </small>
+                        <small className="tm-plan-next">{side.next}</small>
+                        <span className="tm-plan-save">
+                          {side.save}
+                          <span>{side.saveMore}</span>
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    main
+                  )}
+                </button>
+              );
+            })}
           </div>
           {selected ? (
             <BillingBlock
