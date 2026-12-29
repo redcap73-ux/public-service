@@ -157,6 +157,8 @@
 .tm-plancard .p { font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .tm-plancard s, .tm-plancard small { color: var(--mute); font-size: 14px; }
 .tm-plancard .tm-tag { justify-self: start; font-size: 13px; padding: 2px 10px; }
+.tm-plancard small.tm-plan-keep { margin-top: 6px; color: var(--deep); font-weight: 700; line-height: 1.5; }
+.tm-plancard small.tm-plan-next { line-height: 1.5; }
 .tm-pay { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); margin: 0; }
 .tm-pay:first-of-type { border-top: 0; }
 .tm-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }

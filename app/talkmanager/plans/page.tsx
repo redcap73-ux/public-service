@@ -10,6 +10,7 @@ import { RETURN_TO_PLANS_KEY } from "../login-email";
 import { COMPANY } from "../legal";
 import { PAYMENT_NOT_READY, parsePaymentState, type PaymentState } from "./payment-state";
 import { billingSummary, isAutoRenew, planCardNote } from "./billing-view";
+import { PRICE_KEEP_POINT, priceNotice } from "./price-notice";
 
 /** 인증을 마치면 이용권 화면으로 돌아오도록 남깁니다. */
 function rememberReturnToPlans() {
@@ -179,6 +180,10 @@ export default function PlansPage() {
     salePlans[0] ??
     null;
   const monthly = catalog?.plans.find((plan) => plan.planCode === "M1" && plan.saleEnabled)?.salePrice ?? catalog?.monthlyPrice ?? undefined;
+  // 가격 인상 안내는 브라우저 날짜로 정합니다(서버 렌더와 첫 화면이 같도록 effect에서).
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => setToday(new Date()), []);
+  const notice = today ? priceNotice(today, monthly) : null;
 
   return (
     <CustomerSplit
@@ -194,7 +199,7 @@ export default function PlansPage() {
       points={[
         "체험과 유료 이용권은 기능이 같습니다",
         "이용권 하나로 PC 1대에서 사용합니다",
-        "길게 선택할수록 월 환산 금액이 낮아집니다",
+        notice ? notice.point : PRICE_KEEP_POINT,
       ]}
     >
       {pc === "checking" ? <p className="tm-note">PC 등록 상태를 확인하는 중입니다.</p> : null}
@@ -230,7 +235,7 @@ export default function PlansPage() {
           <h2>기간을 고르세요</h2>
         </>
       )}
-      <p className="tm-sub">가격은 서버 설정 기준이며 VAT가 포함되어 있습니다. 이용권당 PC 1대입니다.</p>
+      <p className="tm-sub">VAT 포함 가격이에요. 이용권 하나로 PC 1대에서 써요.</p>
       {needsPc ? (
         <p className="tm-lock">{setupCard ? "가격은 미리 볼 수 있어요. 톡비서를 실행해 인증을 마치면 이 화면에서 바로 선택할 수 있습니다." : "가격은 미리 볼 수 있어요. 이메일 인증을 마치면 이 화면에서 바로 선택할 수 있습니다."}</p>
       ) : null}
@@ -272,6 +277,12 @@ export default function PlansPage() {
                 <span className="p">{won(plan.salePrice)}</span>
                 {plan.discountRate > 0 ? <s>{won(plan.listPrice)}</s> : <s style={{ visibility: "hidden" }}>-</s>}
                 <small>{planCardNote(plan)}</small>
+                {notice && isAutoRenew(plan) ? (
+                  <>
+                    <small className="tm-plan-keep">{notice.keep}</small>
+                    <small className="tm-plan-next">{notice.next}</small>
+                  </>
+                ) : null}
               </button>
             ))}
           </div>

@@ -36,7 +36,7 @@ export function isAutoRenew(plan: Pick<BillingPlan, "months">): boolean {
 
 /** 카드에 붙는 작은 설명 */
 export function planCardNote(plan: BillingPlan): string {
-  return isAutoRenew(plan) ? "매월 자동 결제 · 언제든 해지" : `한 번 결제 · 월 ${won(plan.monthlyEquivalent)}`;
+  return isAutoRenew(plan) ? "VAT 포함 · 언제든 해지" : `한 번 결제 · 월 ${won(plan.monthlyEquivalent)}`;
 }
 
 export function billingSummary(plan: BillingPlan, today: Date): BillingSummary {
@@ -52,8 +52,9 @@ export function billingSummary(plan: BillingPlan, today: Date): BillingSummary {
         { label: "오늘 결제", value: won(plan.salePrice) },
         { label: "이용 기간", value: period },
         { label: "다음 결제", value: `${ymd(next)} · ${won(plan.salePrice)} (자동)` },
+        { label: "가격 유지", value: `해지 전까지 월 ${won(plan.salePrice)}` },
       ],
-      note: `해지하지 않으면 매달 ${start.getDate()}일에 같은 금액이 결제돼요. 해지해도 그 달 끝까지 쓸 수 있어요.`,
+      note: `해지하지 않으면 매달 ${start.getDate()}일에 같은 금액이 결제돼요. 해지해도 그 달 끝까지 쓸 수 있어요. 해지 후 다시 가입하면 그때 가격이 적용돼요.`,
       cta: `카드 등록하고 ${won(plan.salePrice)} 결제`,
     };
   }
