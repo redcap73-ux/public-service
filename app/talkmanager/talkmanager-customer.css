@@ -153,6 +153,10 @@
 .tm-c button.tm-plancard { position: relative; text-align: left; display: grid; gap: 4px; align-content: start; padding: 18px; border: 1.5px solid var(--line); border-radius: 14px; font-weight: 400; }
 .tm-c button.tm-plancard[aria-pressed="true"] { border-color: var(--rose); background: var(--soft); }
 .tm-c button.tm-plancard:disabled { opacity: 0.6; }
+/* 마우스를 올리면 누를 수 있다는 걸 붉은 테두리와 연분홍 배경으로 알립니다(마우스가 있는 기기만). */
+@media (hover: hover) {
+  .tm-c button.tm-plancard:not(:disabled):hover { border-color: var(--rose); background: var(--soft); box-shadow: 0 0 0 3px rgba(176, 87, 79, 0.15); cursor: pointer; }
+}
 .tm-plancard .m { font-weight: 700; font-size: 18px; }
 .tm-plancard .p { font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .tm-plancard s, .tm-plancard small { color: var(--mute); font-size: 14px; }
@@ -173,7 +177,7 @@
 .tm-c a.go { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border-radius: 10px; text-decoration: none; font-weight: 700; color: #fff; }
 .tm-c a.go.tm-wide { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .tm-c button.tm-plancard, .tm-top a { transition: background 0.15s, border-color 0.15s; }
+  .tm-c button.tm-plancard, .tm-top a { transition: background 0.15s, border-color 0.15s, box-shadow 0.15s; }
 }
 @media (max-width: 760px) {
   .tm-join { grid-template-columns: minmax(0, 1fr); min-height: 0; }
