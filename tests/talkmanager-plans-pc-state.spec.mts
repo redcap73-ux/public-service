@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { needsPcSetup, pcStateFromFailure, planStep } from "../app/talkmanager/plans/pc-state.ts";
+import { needsPcSetup, pcStateFromFailure, planStep, sendToLoginFirst } from "../app/talkmanager/plans/pc-state.ts";
 
 describe("talkmanager plans page PC state", () => {
   it("shows the steps that match the real state", () => {
@@ -57,5 +57,13 @@ describe("talkmanager plans page payment notice", () => {
     const { parsePaymentState } = await import("../app/talkmanager/plans/payment-state.ts");
     assert.deepEqual(parsePaymentState({ mockEnabled: true, checkoutAvailable: true }), { ready: true, test: true });
     assert.deepEqual(parsePaymentState({ mockEnabled: false, checkoutAvailable: true }), { ready: true, test: false });
+  });
+  it("sends app renewals without a browser login straight to email sign-in", () => {
+    assert.equal(sendToLoginFirst("nologin", true), true);
+    assert.equal(sendToLoginFirst("nologin", false), false);
+    assert.equal(sendToLoginFirst("active", true), false);
+    assert.equal(sendToLoginFirst("none", true), false);
+    assert.equal(sendToLoginFirst("checking", true), false);
+    assert.equal(sendToLoginFirst("unknown", true), false);
   });
 });

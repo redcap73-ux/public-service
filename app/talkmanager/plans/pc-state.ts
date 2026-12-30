@@ -38,6 +38,14 @@ export function showSetupCard(pc: PcState, fromApp: boolean): boolean {
   return !(fromApp && pc === "nologin");
 }
 
+/**
+ * 톡비서에서 연장하러 왔는데 이 브라우저에 로그인이 없으면, 이용권 화면 대신 인증 화면으로 바로 보낸다.
+ * (사이트에서 직접 온 방문자는 가격을 둘러볼 수 있게 그대로 둔다.)
+ */
+export function sendToLoginFirst(pc: PcState, fromApp: boolean): boolean {
+  return fromApp && pc === "nologin";
+}
+
 /** 상태 확인 API 실패를 화면 상태로 바꾼다. */
 export function pcStateFromFailure(kind: string): PcState {
   if (kind === "session") return "nologin";

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CustomerSplit from "../CustomerSplit";
 import SetupDownload from "./SetupDownload";
-import { needsPcSetup, openedFromApp, pcStateFromFailure, planStep, showSetupCard, type PcState } from "./pc-state";
-import { RETURN_TO_PLANS_KEY } from "../login-email";
+import { needsPcSetup, openedFromApp, pcStateFromFailure, planStep, sendToLoginFirst, showSetupCard, type PcState } from "./pc-state";
+import { RENEW_LOGIN_KEY, RETURN_TO_PLANS_KEY } from "../login-email";
 import { COMPANY } from "../legal";
 import { PAYMENT_NOT_READY, parsePaymentState, type PaymentState } from "./payment-state";
 import { billingSummary, isAutoRenew, planCardNote } from "./billing-view";
@@ -137,6 +138,19 @@ export default function PlansPage() {
     setFromApp(openedFromApp(window.location.search));
   }, []);
   const setupCard = showSetupCard(pc, fromApp);
+  // 톡비서 [이용권 연장하기]로 왔는데 로그인이 없으면 인증 화면으로 바로 보냅니다. 인증을 마치면 이 화면으로 돌아옵니다.
+  const router = useRouter();
+  const loginFirst = sendToLoginFirst(pc, fromApp);
+  useEffect(() => {
+    if (!loginFirst) return;
+    rememberReturnToPlans();
+    try {
+      window.sessionStorage.setItem(RENEW_LOGIN_KEY, "1");
+    } catch {
+      /* 저장소를 쓸 수 없으면 기본 인증 안내로 보입니다. */
+    }
+    router.replace("/talkmanager/login");
+  }, [loginFirst, router]);
   // 사이트 결제를 받을 수 있는지. 확인 전·실패 시에는 준비 중으로 봅니다.
   const [payment, setPayment] = useState<PaymentState | null>(null);
   useEffect(() => {
@@ -181,6 +195,14 @@ export default function PlansPage() {
   const [today, setToday] = useState<Date | null>(null);
   useEffect(() => setToday(new Date()), []);
   const notice = today ? priceNotice(today, monthly) : null;
+
+  if (loginFirst) {
+    return (
+      <CustomerSplit title="이용권 연장" step={1}>
+        <p className="tm-note">이메일 인증 화면으로 이동하고 있어요.</p>
+      </CustomerSplit>
+    );
+  }
 
   return (
     <CustomerSplit
