@@ -174,11 +174,8 @@ export default function PlansPage() {
   }, []);
 
   const salePlans = catalog?.plans.filter((plan) => plan.saleEnabled) ?? [];
-  const selected =
-    catalog?.plans.find((plan) => plan.planCode === picked && plan.saleEnabled) ??
-    salePlans.find((plan) => plan.planCode === "M1") ??
-    salePlans[0] ??
-    null;
+  // 고객이 이용권 카드를 눌러야 결제 요약이 보입니다(처음부터 결제가 골라져 있지 않게).
+  const selected = salePlans.find((plan) => plan.planCode === picked) ?? null;
   const monthly = catalog?.plans.find((plan) => plan.planCode === "M1" && plan.saleEnabled)?.salePrice ?? catalog?.monthlyPrice ?? undefined;
   // 가격 인상 안내는 브라우저 날짜로 정합니다(서버 렌더와 첫 화면이 같도록 effect에서).
   const [today, setToday] = useState<Date | null>(null);
@@ -280,7 +277,8 @@ export default function PlansPage() {
                   className={side ? "tm-plancard wide" : "tm-plancard"}
                   aria-pressed={selected?.planCode === plan.planCode}
                   onClick={() => {
-                    setPicked(plan.planCode);
+                    // 같은 카드를 한 번 더 누르면 결제 요약을 접습니다.
+                    setPicked((now) => (now === plan.planCode ? "" : plan.planCode));
                     setAgreeErr(false);
                   }}
                 >
@@ -326,6 +324,8 @@ export default function PlansPage() {
                 setNotReady(true);
               }}
             />
+          ) : salePlans.length ? (
+            <p className="tm-note tm-pickhint">위 이용권을 누르면 결제 내용이 보여요.</p>
           ) : (
             <p className="tm-err">현재 판매 중인 이용권이 없습니다.</p>
           )}

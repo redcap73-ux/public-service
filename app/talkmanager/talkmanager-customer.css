@@ -166,6 +166,7 @@
 .tm-plancard small.tm-plan-next { line-height: 1.5; }
 .tm-plan-save { margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: var(--rose); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.45; }
 .tm-plan-save span { display: block; font-size: 13px; font-weight: 400; }
+.tm-c .tm-pickhint { margin: 14px 0 0; text-align: center; }
 .tm-pay { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); margin: 0; }
 .tm-pay:first-of-type { border-top: 0; }
 .tm-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
