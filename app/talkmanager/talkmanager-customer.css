@@ -151,11 +151,13 @@
 .tm-trialbox b { display: block; font-size: 18px; }
 .tm-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tm-c button.tm-plancard { position: relative; text-align: left; display: grid; gap: 4px; align-content: start; padding: 18px; border: 1.5px solid var(--line); border-radius: 14px; font-weight: 400; }
-.tm-c button.tm-plancard[aria-pressed="true"] { border-color: var(--rose); background: var(--soft); }
+.tm-c button.tm-plancard[aria-pressed="true"] { border-color: var(--rose); background: var(--soft); box-shadow: 0 0 0 2px var(--rose); }
+.tm-plancheck { position: absolute; top: -11px; right: 16px; padding: 3px 11px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
 .tm-c button.tm-plancard:disabled { opacity: 0.6; }
 /* 마우스를 올리면 누를 수 있다는 걸 붉은 테두리와 연분홍 배경으로 알립니다(마우스가 있는 기기만). */
 @media (hover: hover) {
-  .tm-c button.tm-plancard:not(:disabled):hover { border-color: var(--rose); background: var(--soft); box-shadow: 0 0 0 3px rgba(176, 87, 79, 0.15); cursor: pointer; }
+  /* 테두리 위에 선을 하나 더 겹쳐 굵어 보이게 합니다(글자는 움직이지 않음). */
+  .tm-c button.tm-plancard:not(:disabled):hover { border-color: var(--rose); background: var(--soft); box-shadow: 0 0 0 2px var(--rose), 0 0 0 7px rgba(176, 87, 79, 0.16); cursor: pointer; }
 }
 .tm-plancard .m { font-weight: 700; font-size: 18px; }
 .tm-plancard .p { font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; line-height: 1.2; white-space: nowrap; }
@@ -335,6 +337,13 @@
 .tm-trialbox.on b { color: var(--deep); }
 .tm-trialico { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; background: var(--rose); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .tm-c a.go.tm-trialgo { gap: 6px; white-space: nowrap; flex: 0 0 auto; }
+/* 체험 중 · 끝남 · 이미 사용함 표시 */
+.tm-trialbadge { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 12px; font-weight: 700; vertical-align: 2px; }
+.tm-c a.tm-triallink { flex: 0 0 auto; white-space: nowrap; padding: 8px 14px; border: 1.5px solid var(--rose); border-radius: 10px; background: #fff; color: var(--deep); font-size: 14px; font-weight: 700; }
+.tm-trialbox.on.muted { border-color: #e2dcda; background: #f4f2f1; }
+.tm-trialbox.on.muted b { color: #6f6463; }
+.tm-trialbox.on.muted .tm-trialico { background: #e2dcda; color: #8a7f7d; }
+.tm-trialbox.on.muted .tm-trialbadge { background: #8a7f7d; }
 @media (max-width: 420px) { .tm-trialbox.on { flex-wrap: wrap; } .tm-trialico { display: none; } }
 .tm-bill { background: var(--soft); border-radius: 14px; padding: 18px 20px; margin: 22px 0 14px; }
 .tm-bill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }

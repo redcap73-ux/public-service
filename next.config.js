@@ -18,7 +18,7 @@ const talkManagerHeaders = [
 ];
 
 const nextConfig = {
-  serverExternalPackages: ['@napi-rs/canvas'],
+  serverExternalPackages: ['@napi-rs/canvas', 'pdfjs-dist'],
   // 'X-Powered-By: Next.js' 노출을 끕니다.
   poweredByHeader: false,
   async headers() {

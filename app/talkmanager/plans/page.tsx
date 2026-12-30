@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CustomerSplit from "../CustomerSplit";
 import SetupDownload from "./SetupDownload";
+import { trialView, type TrialStatus } from "./trial-view";
 import { needsPcSetup, openedFromApp, pcStateFromFailure, planStep, sendToLoginFirst, showSetupCard, type PcState } from "./pc-state";
 import { RENEW_LOGIN_KEY, RETURN_TO_PLANS_KEY } from "../login-email";
 import { COMPANY } from "../legal";
@@ -101,13 +102,13 @@ function BillingBlock({ plan, agree, agreeErr, locked, lockText, onAgree, onPay 
   );
 }
 
-async function readPcState(): Promise<PcState> {
+async function readPcState(): Promise<{ pc: PcState; status: TrialStatus | null }> {
   try {
-    const status = await tmGet<CustomerAuthStatus>("/api/talkmanager/status");
-    return status.deviceStatus === "active" ? "active" : "none";
+    const status = await tmGet<CustomerAuthStatus & TrialStatus>("/api/talkmanager/status");
+    return { pc: status.deviceStatus === "active" ? "active" : "none", status };
   } catch (err) {
     const kind = err instanceof TalkManagerApiError ? classifyTalkManagerApiFailure(err.code) : "other";
-    return pcStateFromFailure(kind);
+    return { pc: pcStateFromFailure(kind), status: null };
   }
 }
 
@@ -118,10 +119,17 @@ export default function PlansPage() {
   const [picked, setPicked] = useState("");
   // 결제는 등록된 PC가 있어야 진행됩니다. 등록 전이면 설치·실행 안내를 먼저 보여 주고 선택 버튼만 막습니다.
   const [pc, setPc] = useState<PcState>("checking");
+  // 무료 체험 칸: 이미 체험 중이거나 끝난 분에게는 [무료 체험 시작] 대신 지금 상태를 보여 줍니다.
+  const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
 
   useEffect(() => {
     let alive = true;
-    const check = () => readPcState().then((next) => alive && setPc(next));
+    const check = () =>
+      readPcState().then((next) => {
+        if (!alive) return;
+        setPc(next.pc);
+        setTrialStatus(next.status);
+      });
     check();
     // 프로그램에서 인증을 마치고 이 탭으로 돌아오면 다시 확인합니다.
     const onFocus = () => check();
@@ -262,21 +270,39 @@ export default function PlansPage() {
       {loading ? <p>이용권 가격을 불러오는 중입니다.</p> : null}
       {catalog ? (
         <>
-          <div className={`tm-trialbox${catalog.trialEnabled ? " on" : ""}`}>
-            {catalog.trialEnabled ? <span className="tm-trialico" aria-hidden="true"><Gift size={20} /></span> : null}
-            <div className="tm-trialtext">
-              <b>{catalog.trialEnabled ? `무료 체험 ${catalog.trialDays}일` : "무료 체험"}</b>
-              <span className="tm-note" style={{ margin: 0 }}>
-                {catalog.trialEnabled ? "유료 이용권과 같은 기능, 카드 등록 없음" : "현재 무료 체험은 제공되지 않습니다."}
-              </span>
-            </div>
-            {catalog.trialEnabled && !needsPc && pc !== "checking" ? (
-              <Link className="go tm-trialgo" href="/talkmanager/trial">
-                무료 체험 시작
-                <ArrowRight size={16} />
-              </Link>
-            ) : null}
-          </div>
+          {(() => {
+            const trial = trialView(trialStatus, catalog.trialDays, catalog.trialEnabled && !needsPc && pc !== "checking");
+            if (trial.kind === "offer" && !catalog.trialEnabled) {
+              return (
+                <div className="tm-trialbox">
+                  <div className="tm-trialtext">
+                    <b>무료 체험</b>
+                    <span className="tm-note" style={{ margin: 0 }}>현재 무료 체험은 제공되지 않습니다.</span>
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <div className={`tm-trialbox on${trial.muted ? " muted" : ""}`} data-trial={trial.kind}>
+                <span className="tm-trialico" aria-hidden="true"><Gift size={20} /></span>
+                <div className="tm-trialtext">
+                  <b>
+                    {trial.title}
+                    {trial.badge ? <span className="tm-trialbadge">{trial.badge}</span> : null}
+                  </b>
+                  <span className="tm-note" style={{ margin: 0 }}>{trial.note}</span>
+                </div>
+                {trial.action?.href === "/talkmanager/trial" ? (
+                  <Link className="go tm-trialgo" href={trial.action.href}>
+                    {trial.action.label}
+                    <ArrowRight size={16} />
+                  </Link>
+                ) : trial.action ? (
+                  <Link className="tm-triallink" href={trial.action.href}>{trial.action.label}</Link>
+                ) : null}
+              </div>
+            );
+          })()}
           <div className={salePlans.length === 1 ? "tm-plans one" : "tm-plans"}>
             {salePlans.map((plan) => {
               const main = (
@@ -304,6 +330,7 @@ export default function PlansPage() {
                     setAgreeErr(false);
                   }}
                 >
+                  {selected?.planCode === plan.planCode ? <span className="tm-plancheck" aria-hidden="true">✓ 선택됨</span> : null}
                   {side ? (
                     <>
                       <span className="tm-plan-main">{main}</span>
