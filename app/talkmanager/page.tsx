@@ -28,10 +28,8 @@ export default function TalkManagerHomePage() {
             <dl>
               <dt>인증</dt>
               <dd>이메일 인증번호로 확인합니다. 비밀번호는 사용하지 않습니다.</dd>
-              <dt>결제</dt>
-              <dd>실제 PG 결제는 아직 연결되어 있지 않습니다. 일반 이용에서는 결제 준비 중으로 표시됩니다.</dd>
               <dt>체험</dt>
-              <dd>무료 체험 기간과 제공 여부는 서버 설정을 따릅니다. 카드 등록은 필요하지 않습니다.</dd>
+              <dd>무료 체험은 카드 등록 없이 시작할 수 있습니다. 체험 기간과 제공 여부는 달라질 수 있습니다.</dd>
             </dl>
           </div>
           <p><Link className="go tm-wide" href="/talkmanager/join" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "#fff" }}>사용자 등록</Link></p>

@@ -109,7 +109,7 @@ function CheckoutInner() {
       points={["카드번호는 입력하지 않습니다", "이용권 하나로 PC 1대에서 사용합니다"]}
     >
         <h2>결제 신청</h2>
-        <p className="tm-sub">카드번호는 입력하지 않습니다. 실제 PG 결제는 아직 연결되지 않았습니다.</p>
+        <p className="tm-sub">카드번호는 입력하지 않습니다.</p>
         {error ? <p className="tm-err" role="alert">{error}</p> : null}
         {!preview && !error ? <p>결제 정보를 불러오는 중입니다.</p> : null}
         {preview ? (
