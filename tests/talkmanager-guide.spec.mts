@@ -5,6 +5,7 @@ import {
   flattenOutline,
   guideVersion,
   isGuideName,
+  pickGuideKind,
   pickGuidePage,
   pickGuideWidth,
 } from '../lib/talkmanager-guide.ts';
@@ -17,6 +18,21 @@ test('이름에 사용설명서가 들어간 PDF만 설명서로 본다', () => 
   assert.equal(isGuideName('TalkManager_Setup_1.3.1.exe'), false);
   assert.equal(isGuideName('사용설명서.pdf.exe'), false);
   assert.equal(isGuideName('.사용설명서.pdf'), false);
+});
+
+test('처음 따라하기는 이름에 처음따라하기가 들어간 PDF만 쓰고, 서로 섞이지 않는다', () => {
+  assert.equal(isGuideName('톡비서_처음따라하기.pdf', 'start'), true);
+  assert.equal(isGuideName('톡비서_처음따라하기 v.1.4.pdf', 'start'), true);
+  assert.equal(isGuideName('톡비서_처음따라하기.pdf'.normalize('NFD'), 'start'), true);
+  assert.equal(isGuideName('톡비서_처음따라하기.pdf'), false);
+  assert.equal(isGuideName('6.톡비서_사용설명서 v.1.1.pdf', 'start'), false);
+  assert.equal(isGuideName('1.톡비서_처음시작하기.pdf', 'start'), false);
+});
+
+test('종류를 보내지 않는 예전 톡비서에는 사용 설명서를 준다', () => {
+  assert.equal(pickGuideKind('start'), 'start');
+  assert.equal(pickGuideKind(undefined), 'manual');
+  assert.equal(pickGuideKind('../etc'), 'manual');
 });
 
 test('쪽 그림 폭은 800~1800 사이, 200 단위로 맞춘다', () => {

@@ -3,11 +3,21 @@
  * (파일·네트워크를 쓰지 않아 검사에서 바로 불러 쓸 수 있다.)
  */
 
-/** 설치 파일 폴더에 같이 올린 PDF 중, 이름에 '사용설명서'가 들어간 것만 설명서로 본다. */
-export function isGuideName(name: string): boolean {
+/** manual: [사용 설명서], start: [톡비서 처음 따라하기]. */
+export type GuideKind = 'manual' | 'start';
+
+const GUIDE_WORDS: Record<GuideKind, string> = { manual: '사용설명서', start: '처음따라하기' };
+
+/** 요청의 guide 값. 값이 없는 예전 톡비서는 [사용 설명서]로 본다. */
+export function pickGuideKind(asked: unknown): GuideKind {
+  return asked === 'start' ? 'start' : 'manual';
+}
+
+/** 설치 파일 폴더에 같이 올린 PDF 중, 이름에 '사용설명서'(처음 따라하기는 '처음따라하기')가 들어간 것만 본다. */
+export function isGuideName(name: string, kind: GuideKind = 'manual'): boolean {
   const n = name.normalize('NFC');
   if (n.startsWith('.') || !n.toLowerCase().endsWith('.pdf')) return false;
-  return n.replace(/\s+/g, '').includes('사용설명서');
+  return n.replace(/\s+/g, '').includes(GUIDE_WORDS[kind]);
 }
 
 /** 쪽 그림 폭: 너무 작거나 크지 않게, 같은 그림을 다시 쓰도록 200px 단위로 맞춘다. */

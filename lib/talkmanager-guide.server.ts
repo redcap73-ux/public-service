@@ -10,6 +10,7 @@ import {
   flattenOutline,
   guideVersion,
   isGuideName,
+  type GuideKind,
   type GuideOutlineItem,
 } from './talkmanager-guide';
 
@@ -21,8 +22,8 @@ import {
 
 export type GuideFile = { name: string; fullPath: string; size: number; modifiedMs: number; version: string };
 
-/** 폴더 안 '…사용설명서….pdf' 중 가장 최근에 올린 파일. 없으면 null. */
-export async function findLatestGuide(dir = setupDir()): Promise<GuideFile | null> {
+/** 폴더 안 '…사용설명서….pdf'(start는 '…처음따라하기….pdf') 중 가장 최근에 올린 파일. 없으면 null. */
+export async function findLatestGuide(kind: GuideKind = 'manual', dir = setupDir()): Promise<GuideFile | null> {
   let names: string[];
   try {
     names = await fs.readdir(dir);
@@ -31,7 +32,7 @@ export async function findLatestGuide(dir = setupDir()): Promise<GuideFile | nul
   }
   let latest: GuideFile | null = null;
   for (const name of names) {
-    if (!isGuideName(name)) continue;
+    if (!isGuideName(name, kind)) continue;
     const fullPath = path.join(dir, name);
     try {
       const stat = await fs.stat(fullPath);
@@ -65,8 +66,7 @@ type GuideCanvas = { width: number; height: number; encode(format: 'jpeg', quali
 
 type OpenGuide = { file: GuideFile; doc: PdfDoc; outline: GuideOutlineItem[] };
 
-let opened: Promise<OpenGuide> | null = null;
-let openedVersion = '';
+const openedGuides = new Map<GuideKind, { version: string; guide: Promise<OpenGuide> }>();
 
 async function loadPdfjs() {
   return import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -108,23 +108,22 @@ async function openGuide(file: GuideFile): Promise<OpenGuide> {
 }
 
 /** 지금 올라가 있는 설명서를 연다. 파일이 바뀌었으면 예전 것을 닫고 새로 연다. 없으면 null. */
-export async function currentGuide(): Promise<OpenGuide | null> {
-  const file = await findLatestGuide();
+export async function currentGuide(kind: GuideKind = 'manual'): Promise<OpenGuide | null> {
+  const file = await findLatestGuide(kind);
   if (!file) return null;
-  if (!opened || openedVersion !== file.version) {
-    const previous = opened;
-    openedVersion = file.version;
-    pageCache.clear();
-    opened = openGuide(file);
-    opened.catch(() => {
-      if (openedVersion === file.version) {
-        opened = null;
-        openedVersion = '';
-      }
-    });
-    previous?.then((old) => old.doc.destroy()).catch(() => undefined);
+  const previous = openedGuides.get(kind);
+  if (previous?.version === file.version) return previous.guide;
+  const next = { version: file.version, guide: openGuide(file) };
+  openedGuides.set(kind, next);
+  next.guide.catch(() => {
+    if (openedGuides.get(kind) === next) openedGuides.delete(kind);
+  });
+  if (previous) {
+    // 다른 설명서의 쪽 그림은 그대로 두고, 바뀐 설명서의 예전 그림만 버린다.
+    for (const key of [...pageCache.keys()]) if (key.startsWith(`${previous.version}:`)) pageCache.delete(key);
+    previous.guide.then((old) => old.doc.destroy()).catch(() => undefined);
   }
-  return opened;
+  return next.guide;
 }
 
 // ── 쪽 그림 (한 번 그린 쪽은 기억해 두었다가 다시 보낸다) ──
@@ -213,6 +212,5 @@ export async function verifyGuideDevice(body: Record<string, unknown>, ip: strin
 export function resetGuideCachesForTest() {
   deviceOk.clear();
   pageCache.clear();
-  opened = null;
-  openedVersion = '';
+  openedGuides.clear();
 }
