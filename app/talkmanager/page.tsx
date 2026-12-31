@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CustomerNav from "./CustomerNav";
+import InstallGuideCard from "./InstallGuide";
 import PlansPreview from "./PlansPreview";
 
 export default function TalkManagerHomePage() {
@@ -38,6 +39,7 @@ export default function TalkManagerHomePage() {
             <span>이미 등록하셨나요?</span>
             <Link className="tm-alt-go" href="/talkmanager/login">이메일로 인증하기 <span aria-hidden="true">→</span></Link>
           </p>
+          <InstallGuideCard />
         </section>
       </main>
     </>

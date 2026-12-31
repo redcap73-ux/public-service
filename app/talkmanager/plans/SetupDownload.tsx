@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { INSTALL_GUIDE_DOWNLOAD_URL, INSTALL_GUIDE_PAGES, INSTALL_GUIDE_VACCINE_PAGE } from "@/lib/talkmanager-install-guide";
+import { InstallGuideButton, useInstallGuide } from "../InstallGuide";
 
 type SetupInfo =
   | { available: false }
@@ -48,12 +50,19 @@ const RUN_STEPS = (
 );
 
 /** 저장 위치는 브라우저가 정하므로 사이트에서 바꿀 수 없다. 보통 위치와 확인 방법만 알려 준다. */
-const SAVE_TIP = (
-  <p className="tm-setup-save">
-    설치 파일은 보통 <b>&apos;다운로드&apos; 폴더</b>(C:\Users\사용자 이름\Downloads)에 저장됩니다. 실제 저장 위치는 브라우저 오른쪽 위
-    다운로드 표시를 눌러 파일 옆 <b>&apos;폴더 열기&apos;</b>로 확인할 수 있습니다. 백신이 막으면 그 폴더를 검사 예외에 넣어 주세요.
-  </p>
-);
+function SaveTip({ guide }: { guide: boolean }) {
+  return (
+    <p className="tm-setup-save">
+      설치 파일은 보통 <b>&apos;다운로드&apos; 폴더</b>(C:\Users\사용자 이름\Downloads)에 저장됩니다. 실제 저장 위치는 브라우저 오른쪽 위
+      다운로드 표시를 눌러 파일 옆 <b>&apos;폴더 열기&apos;</b>로 확인할 수 있습니다.{" "}
+      {guide ? (
+        <b>백신이 막으면 <a href={INSTALL_GUIDE_DOWNLOAD_URL} download>설치 가이드</a> {INSTALL_GUIDE_VACCINE_PAGE}쪽을 보세요.</b>
+      ) : (
+        <>백신이 막으면 폴더 전체가 아니라 <b>받은 설치 파일 하나만</b> 검사 예외에 넣어 주세요.</>
+      )}
+    </p>
+  );
+}
 
 /**
  * 설치 파일 카드.
@@ -65,6 +74,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
   const [phone, setPhone] = useState(false);
   const [got, setGot] = useState(false);
   const [copied, setCopied] = useState(false);
+  const guide = useInstallGuide();
 
   useEffect(() => {
     setPhone(isPhone());
@@ -97,7 +107,7 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
             다시 설치하거나 PC를 바꿀 때 받으세요.
           </p>
           <HashLine sha256={info.sha256} fileName={info.fileName} />
-          {SAVE_TIP}
+          <SaveTip guide={guide} />
         </div>
         <a className="go" href={info.downloadUrl} download>
           <ArrowDown />
@@ -150,10 +160,11 @@ export default function SetupDownload({ mode }: { mode: "full" | "owned" }) {
         <ArrowDown />
         설치 파일 받기
       </a>
+      {guide ? <InstallGuideButton wide label={`설치 가이드 받기 (PDF ${INSTALL_GUIDE_PAGES}쪽)`} /> : null}
       {got ? (
         <p className="tm-ok" role="status">✓ 내려받기를 시작했습니다. 설치한 뒤 톡비서를 실행해 주세요.</p>
       ) : null}
-      {SAVE_TIP}
+      <SaveTip guide={guide} />
       {RUN_STEPS}
     </div>
   );

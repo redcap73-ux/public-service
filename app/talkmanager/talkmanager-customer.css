@@ -297,6 +297,22 @@
 .tm-c a.tm-alt-go:hover { background: var(--soft); }
 .tm-c a.tm-alt-go:focus-visible { outline: 3px solid rgba(176, 87, 79, 0.35); outline-offset: 2px; }
 
+/* 설치 가이드(PDF) 받기: 소개 화면 카드와 설치 파일 카드의 보조 버튼 */
+.tm-guide { display: flex; align-items: center; gap: 14px; margin: 30px 0 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.tm-guide-ico { flex: none; width: 42px; height: 42px; border-radius: 10px; background: var(--soft); color: var(--deep); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.tm-guide-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tm-guide-text strong { color: var(--ink); font-size: 16px; }
+.tm-guide-text span { color: var(--mute); font-size: 14px; line-height: 1.5; word-break: keep-all; }
+.tm-c a.tm-guide-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--rose); border-radius: 10px; background: #fff; color: var(--deep); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.tm-c a.tm-guide-go.tm-wide { width: 100%; }
+.tm-c a.tm-guide-go:hover { background: var(--soft); }
+.tm-c a.tm-guide-go:focus-visible { outline: 3px solid rgba(176, 87, 79, 0.35); outline-offset: 2px; }
+.tm-c .tm-setup-save a { display: inline; min-height: 0; }
+@media (max-width: 560px) {
+  .tm-guide { flex-wrap: wrap; }
+  .tm-c a.tm-guide-go { width: 100%; }
+}
+
 /* 등록 화면: 이메일 칸 아래 '이미 등록한 이메일이라면' 안내 */
 .tm-f.tm-f-email { margin-bottom: 6px; }
 .tm-email-hint { margin: 0 0 18px; color: var(--mute); font-size: 14px; line-height: 1.5; }
