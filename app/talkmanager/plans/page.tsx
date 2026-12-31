@@ -11,7 +11,7 @@ import { needsPcSetup, openedFromApp, pcStateFromFailure, planStep, sendToLoginF
 import { RENEW_LOGIN_KEY, RETURN_TO_PLANS_KEY } from "../login-email";
 import { COMPANY } from "../legal";
 import { PAYMENT_NOT_READY, parsePaymentState, type PaymentState } from "./payment-state";
-import { billingSummary, isAutoRenew, planCardNote } from "./billing-view";
+import { activeTrialEnd, billingSummary, isAutoRenew, planCardNote } from "./billing-view";
 import { PRICE_KEEP_POINT, priceNotice } from "./price-notice";
 import PurchaseConsentBox from "../PurchaseConsentBox";
 import { NO_CONSENT, consentDone, type PurchaseConsent } from "../purchase-consent";
@@ -49,6 +49,7 @@ type Catalog = PlanCatalogView;
 
 type BillingBlockProps = {
   plan: Catalog["plans"][number];
+  trialEndsOn: string | null;
   agree: boolean;
   agreeErr: boolean;
   consent: PurchaseConsent;
@@ -61,11 +62,11 @@ type BillingBlockProps = {
 };
 
 /** 고른 이용권의 결제 요약, 자동 결제 동의, 결제 버튼 */
-function BillingBlock({ plan, agree, agreeErr, consent, consentErr, locked, lockText, onAgree, onConsent, onPay }: BillingBlockProps) {
+function BillingBlock({ plan, trialEndsOn, agree, agreeErr, consent, consentErr, locked, lockText, onAgree, onConsent, onPay }: BillingBlockProps) {
   const [today, setToday] = useState<Date | null>(null);
   // 서버 렌더와 첫 화면이 같도록 날짜는 브라우저에서 정합니다.
   useEffect(() => setToday(new Date()), []);
-  const sum = billingSummary(plan, today ?? new Date(2000, 0, 1));
+  const sum = billingSummary(plan, today ?? new Date(2000, 0, 1), today ? trialEndsOn : null);
   return (
     <>
       <div className="tm-bill">
@@ -87,7 +88,7 @@ function BillingBlock({ plan, agree, agreeErr, consent, consentErr, locked, lock
         <label className="tm-agree">
           <input type="checkbox" checked={agree} onChange={(event) => onAgree(event.target.checked)} />
           <span>
-            <b>(필수)</b> 매월 같은 날 등록한 카드로 {won(plan.salePrice)}이 자동 결제되는 것에 동의합니다. 결제 3일 전에 메일로 알려
+            <b>(필수)</b> 매월 이용 기간이 끝나는 날 등록한 카드로 {won(plan.salePrice)}이 자동 결제되는 것에 동의합니다. 결제 3일 전에 메일로 알려
             드리고, 내 이용권에서 언제든지 해지할 수 있습니다.
           </span>
         </label>
@@ -368,6 +369,7 @@ export default function PlansPage() {
           {selected ? (
             <BillingBlock
               plan={selected}
+              trialEndsOn={activeTrialEnd(trialStatus)}
               agree={agree}
               agreeErr={agreeErr}
               consent={consent}
