@@ -11,7 +11,7 @@ export default function TalkManagerHomePage() {
         <section className="tm-offer">
           <p className="tm-brand">톡비서</p>
           <h1>Windows PC에서 쓰는 업무 자동화</h1>
-          <p>카카오톡 PC 프로그램을 활용해 메시지와 첨부파일 발송을 돕습니다. 카카오 공식 서비스가 아닙니다.</p>
+          <p>카카오톡 PC 프로그램을 활용해 메시지와 첨부파일 발송을 돕습니다. 카카오 공식 서비스가 아닙니다. 카카오의 정책에 따라 카카오톡 계정 이용이 제한될 수 있습니다.</p>
           <PlansPreview />
           <ul>
             <li>엑셀 기반으로 대상자를 관리합니다</li>

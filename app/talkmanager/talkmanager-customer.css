@@ -373,6 +373,7 @@
 .tm-bill p { margin: 10px 0 0; font-size: 14px; color: var(--mute); line-height: 1.55; }
 .tm-c .tm-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.6; cursor: pointer; margin: 4px 0 6px; }
 .tm-c .tm-agree input { width: 20px; height: 20px; min-height: 0; margin: 3px 0 0; flex: 0 0 auto; accent-color: var(--rose); }
+.tm-c .tm-agree a { display: inline; min-height: 0; color: var(--deep); font-weight: 700; text-decoration: underline; }
 .tm-bill-foot { font-size: 13px; margin: 10px 0 0; }
 .tm-setup-bottom { margin-top: 36px; }
 .tm-modal-back { position: fixed; inset: 0; z-index: 50; background: rgba(42, 32, 32, 0.45); display: flex; align-items: center; justify-content: center; padding: 20px; }

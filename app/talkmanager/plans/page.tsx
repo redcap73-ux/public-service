@@ -13,6 +13,8 @@ import { COMPANY } from "../legal";
 import { PAYMENT_NOT_READY, parsePaymentState, type PaymentState } from "./payment-state";
 import { billingSummary, isAutoRenew, planCardNote } from "./billing-view";
 import { PRICE_KEEP_POINT, priceNotice } from "./price-notice";
+import PurchaseConsentBox from "../PurchaseConsentBox";
+import { NO_CONSENT, consentDone, type PurchaseConsent } from "../purchase-consent";
 
 /** 인증을 마치면 이용권 화면으로 돌아오도록 남깁니다. */
 function rememberReturnToPlans() {
@@ -49,14 +51,17 @@ type BillingBlockProps = {
   plan: Catalog["plans"][number];
   agree: boolean;
   agreeErr: boolean;
+  consent: PurchaseConsent;
+  consentErr: boolean;
   locked: boolean;
   lockText: string;
   onAgree: (next: boolean) => void;
+  onConsent: (next: PurchaseConsent) => void;
   onPay: () => void;
 };
 
 /** 고른 이용권의 결제 요약, 자동 결제 동의, 결제 버튼 */
-function BillingBlock({ plan, agree, agreeErr, locked, lockText, onAgree, onPay }: BillingBlockProps) {
+function BillingBlock({ plan, agree, agreeErr, consent, consentErr, locked, lockText, onAgree, onConsent, onPay }: BillingBlockProps) {
   const [today, setToday] = useState<Date | null>(null);
   // 서버 렌더와 첫 화면이 같도록 날짜는 브라우저에서 정합니다.
   useEffect(() => setToday(new Date()), []);
@@ -88,6 +93,7 @@ function BillingBlock({ plan, agree, agreeErr, locked, lockText, onAgree, onPay 
         </label>
       ) : null}
       {agreeErr ? <p className="tm-err" role="alert">자동 결제 동의에 체크해 주세요.</p> : null}
+      <PurchaseConsentBox value={consent} error={consentErr} onChange={onConsent} />
       {locked ? (
         <button type="button" className="tm-wide" disabled>
           {lockText}
@@ -169,6 +175,8 @@ export default function PlansPage() {
   // 결제 버튼은 아직 결제를 받지 않고 '준비 중' 안내 창만 띄운다.
   const [agree, setAgree] = useState(false);
   const [agreeErr, setAgreeErr] = useState(false);
+  const [consent, setConsent] = useState<PurchaseConsent>(NO_CONSENT);
+  const [consentErr, setConsentErr] = useState(false);
   const [notReady, setNotReady] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -328,6 +336,9 @@ export default function PlansPage() {
                     // 같은 카드를 한 번 더 누르면 결제 요약을 접습니다.
                     setPicked((now) => (now === plan.planCode ? "" : plan.planCode));
                     setAgreeErr(false);
+                    // 기간과 금액이 달라지므로 확인 칸도 다시 받습니다.
+                    setConsent(NO_CONSENT);
+                    setConsentErr(false);
                   }}
                 >
                   {selected?.planCode === plan.planCode ? <span className="tm-plancheck" aria-hidden="true">✓ 선택됨</span> : null}
@@ -359,17 +370,24 @@ export default function PlansPage() {
               plan={selected}
               agree={agree}
               agreeErr={agreeErr}
+              consent={consent}
+              consentErr={consentErr}
               locked={needsPc || pc === "checking"}
               lockText={needsPc ? "PC 등록 후 선택할 수 있습니다" : "PC 등록 상태 확인 중"}
               onAgree={(next) => {
                 setAgree(next);
                 if (next) setAgreeErr(false);
               }}
+              onConsent={(next) => {
+                setConsent(next);
+                if (consentDone(next)) setConsentErr(false);
+              }}
               onPay={() => {
-                if (isAutoRenew(selected) && !agree) {
-                  setAgreeErr(true);
-                  return;
-                }
+                const needAgree = isAutoRenew(selected) && !agree;
+                const needConsent = !consentDone(consent);
+                setAgreeErr(needAgree);
+                setConsentErr(needConsent);
+                if (needAgree || needConsent) return;
                 setNotReady(true);
               }}
             />

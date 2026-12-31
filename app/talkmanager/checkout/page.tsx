@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import CustomerSplit from "../CustomerSplit";
+import PurchaseConsentBox from "../PurchaseConsentBox";
+import { NO_CONSENT, consentDone, type PurchaseConsent } from "../purchase-consent";
 import { TalkManagerApiError, tmPost, won } from "../api";
 import {
   classifyTalkManagerApiFailure,
@@ -21,7 +23,8 @@ function CheckoutInner() {
   const plan = params.get("plan") || "M1";
   const [preview, setPreview] = useState<Preview | null>(null);
   const [prepared, setPrepared] = useState<Prepared | null>(null);
-  const [agreed, setAgreed] = useState(false);
+  const [consent, setConsent] = useState<PurchaseConsent>(NO_CONSENT);
+  const [consentErr, setConsentErr] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState("");
 
@@ -50,6 +53,10 @@ function CheckoutInner() {
 
   async function prepare() {
     setError("");
+    if (!consentDone(consent)) {
+      setConsentErr(true);
+      return;
+    }
     try {
       const data = await tmPost<unknown>("/api/talkmanager/checkout/prepare", { planCode: plan });
       const parsed = parseCheckoutPreparedPayload(data);
@@ -122,10 +129,7 @@ function CheckoutInner() {
                 현재 무료 체험 종료일 {preview.currentTrial.endsOn}. {preview.conversionPolicy?.summary}
               </div>
             ) : null}
-            <label className="tm-ck">
-              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-              <span>선택한 이용권과 서버 결제금액을 확인했습니다. 정기결제와 카드 등록은 아직 제공되지 않습니다.</span>
-            </label>
+            <p className="tm-note">정기결제와 카드 등록은 아직 제공되지 않습니다.</p>
             {!preview.payment.mockEnabled ? (
               <div className="tm-pg">
                 <b>결제 준비 중</b>
@@ -134,7 +138,15 @@ function CheckoutInner() {
             ) : (
               <div className="tm-banner">테스트 결제 환경입니다. 실제 금액은 청구되지 않습니다.</div>
             )}
-            <button className="go tm-wide" type="button" disabled={!agreed} onClick={() => void prepare()}>
+            <PurchaseConsentBox
+              value={consent}
+              error={consentErr}
+              onChange={(next) => {
+                setConsent(next);
+                if (consentDone(next)) setConsentErr(false);
+              }}
+            />
+            <button className="go tm-wide" type="button" onClick={() => void prepare()}>
               {preview.payment.mockEnabled ? "테스트 결제 준비" : "결제 준비 상태 확인"}
             </button>
           </>
