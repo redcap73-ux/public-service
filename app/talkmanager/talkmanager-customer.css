@@ -375,7 +375,8 @@
 .tm-c .tm-agree input { width: 20px; height: 20px; min-height: 0; margin: 3px 0 0; flex: 0 0 auto; accent-color: var(--rose); }
 .tm-c .tm-agree a { display: inline; min-height: 0; color: var(--deep); font-weight: 700; text-decoration: underline; }
 .tm-bill-foot { font-size: 13px; margin: 10px 0 0; }
-.tm-setup-bottom { margin-top: 36px; }
+.tm-setup-bottom { margin-top: 36px; font-size: 14px; }
+.tm-setup-bottom a { min-height: 0; display: inline; }
 .tm-modal-back { position: fixed; inset: 0; z-index: 50; background: rgba(42, 32, 32, 0.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .tm-modal { width: min(440px, 100%); background: #fff; border-radius: 16px; padding: 24px 24px 20px; box-shadow: 0 12px 40px #0003; }
 .tm-modal h3 { margin: 0 0 8px; font-size: 19px; color: var(--deep); }

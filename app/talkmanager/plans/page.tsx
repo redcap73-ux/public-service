@@ -399,10 +399,11 @@ export default function PlansPage() {
         </>
       ) : null}
       {payment?.test ? <p className="tm-note">테스트 결제 환경입니다. 실제 금액은 청구되지 않습니다.</p> : null}
+      {/* PC 등록을 마친 분은 이미 설치했으므로 큰 설치 칸 대신 받을 곳만 알려 준다. */}
       {pc === "active" ? (
-        <div className="tm-setup-bottom">
-          <SetupDownload mode="owned" />
-        </div>
+        <p className="tm-note tm-setup-bottom">
+          PC를 바꾸거나 다시 설치하시나요? <Link href="/talkmanager/me">내 이용권에서 설치 파일 받기</Link>
+        </p>
       ) : null}
       {notReady ? createPortal(
         <div className="tm-c tm-modal-back" onClick={() => setNotReady(false)}>
