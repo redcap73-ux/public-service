@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { COMPANY } from "../legal";
 import CustomerSplit from "../CustomerSplit";
 import SetupDownload from "../plans/SetupDownload";
 import { TalkManagerApiError, tmGet, tmPost, won } from "../api";
@@ -272,6 +273,9 @@ export default function MePage() {
             <dt>휴대전화</dt><dd>{profile.phoneLast4 ? `끝자리 ${profile.phoneLast4}` : "-"}</dd>
             <dt>회사명</dt><dd>{profile.companyName || "-"}</dd>
           </dl>
+          <p className="tm-sub tm-pchelp" style={{ marginBottom: 0 }}>
+            개인정보 삭제는 이메일로 요청해 주세요. <a href={`mailto:${COMPANY.email}`} style={{ display: "inline" }}>{COMPANY.email}</a>
+          </p>
         </div>
       ) : null}
       {payments ? (
