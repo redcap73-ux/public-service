@@ -6,7 +6,7 @@ import { GUIDE_WIDTHS, pickGuideKind } from '@/lib/talkmanager-guide';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** 톡비서 [사용 설명서]·[처음 따라하기](guide: 'start'): 쪽수와 목차. 등록된 PC만 볼 수 있다. */
+/** 톡비서 [사용 설명서](guide: 'start')·[상세 사용 설명서]: 쪽수와 목차. 등록된 PC만 볼 수 있다. */
 export async function POST(request: Request) {
   const asked = await guideRequest(request, 'guide-info', 120);
   if ('response' in asked) return asked.response;

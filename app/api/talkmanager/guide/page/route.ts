@@ -5,7 +5,7 @@ import { pickGuideKind, pickGuidePage, pickGuideWidth } from '@/lib/talkmanager-
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** 톡비서 [사용 설명서]·[처음 따라하기](guide: 'start'): 요청한 한 쪽만 그림(JPEG)으로 보낸다. PDF 파일은 내보내지 않는다. */
+/** 톡비서 [사용 설명서](guide: 'start')·[상세 사용 설명서]: 요청한 한 쪽만 그림(JPEG)으로 보낸다. PDF 파일은 내보내지 않는다. */
 export async function POST(request: Request) {
   const asked = await guideRequest(request, 'guide-page', 1500);
   if ('response' in asked) return asked.response;
