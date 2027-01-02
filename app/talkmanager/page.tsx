@@ -7,7 +7,7 @@ export default function TalkManagerHomePage() {
   return (
     <>
       <CustomerNav />
-      <main className="tm-join">
+      <main className="tm-join tm-home">
         <section className="tm-offer">
           <p className="tm-brand">톡비서</p>
           <h1>Windows PC에서 쓰는 업무 자동화</h1>

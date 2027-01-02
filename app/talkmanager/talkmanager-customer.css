@@ -383,3 +383,22 @@
 .tm-modal p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
 .tm-modal ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.7; }
 .tm-c .tm-modal a { display: inline; min-height: 0; color: var(--deep); font-weight: 700; }
+
+/* 소개 화면: PC에서 회사 정보까지 한 화면에 들어가게 맞춥니다. 화면이 낮으면 여백과 제목부터 줄입니다. */
+@media (min-width: 761px) {
+  .tm-c:has(> .tm-home) { display: flex; flex-direction: column; }
+  .tm-home { flex: 1 0 auto; min-height: 0; }
+  .tm-home .tm-offer, .tm-home .tm-form { padding-block: clamp(16px, 9vh - 42px, 72px); }
+  .tm-home .tm-offer > :first-child, .tm-home .tm-form > :first-child { margin-top: 0; }
+  .tm-home .tm-offer > :last-child, .tm-home .tm-form > :last-child { margin-bottom: 0; }
+  .tm-home .tm-brand { margin-bottom: 0; }
+  .tm-home h1 { font-size: clamp(28px, min(3.4vw, 4.8vh), 44px); margin: clamp(6px, 6vh - 32px, 28px) 0 clamp(6px, 1.4vh, 14px); }
+  .tm-home .tm-offer > p { margin-block: 0; }
+  .tm-home .tm-price { margin: clamp(10px, 6vh - 30px, 32px) 0; padding: clamp(8px, 4vh - 18px, 22px) 0; }
+  .tm-home .tm-price b { font-size: clamp(32px, min(5vw, 5.6vh), 52px); }
+  .tm-home ul { margin-block: 0; gap: clamp(2px, 2.4vh - 14px, 10px); }
+  .tm-home .tm-terms { margin: clamp(12px, 2.4vh, 24px) 0 clamp(8px, 1.6vh, 16px); }
+  .tm-home .tm-guide { margin-top: clamp(14px, 3vh, 30px); }
+  .tm-c:has(> .tm-home) .tm-foot { padding-block: clamp(8px, 1.4vh, 16px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; }
+  .tm-c:has(> .tm-home) .tm-foot nav { margin: 0; }
+}
